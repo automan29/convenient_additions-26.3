@@ -190,20 +190,22 @@ public class EnchWMatsOpenTickProcedure {
 		Item matItem = currMaterial.getItem();
 
 		// config replacement or new enhancements :o
-		String[] fullConfiguredList = ConAddCommonConfig.CUSTOM_ENHANCE_ENCH_LIST.getRaw().split("\\|");
-		for (String configuredListStr : fullConfiguredList){
-			String[] subConfList = configuredListStr.split(",");
-			String configEnchName = subConfList[0].replaceAll("\s*", "").toLowerCase();
-			String configIngredientItem = subConfList[1].replaceAll("\s*","").toLowerCase();
+		if (!(ConAddCommonConfig.CUSTOM_ENHANCE_ENCH_LIST.getRaw().isEmpty() || ConAddCommonConfig.CUSTOM_ENHANCE_ENCH_LIST.getRaw().isBlank())) {
+			String[] fullConfiguredList = ConAddCommonConfig.CUSTOM_ENHANCE_ENCH_LIST.getRaw().split("\\|");
+			for (String configuredListStr : fullConfiguredList) {
+				String[] subConfList = configuredListStr.split(",");
+				String configEnchName = subConfList[0].replaceAll("\s*", "").toLowerCase();
+				String configIngredientItem = subConfList[1].replaceAll("\s*", "").toLowerCase();
 
-			if (matItem.toString().equals(configIngredientItem)){
-				try {
-					return ResourceKey.create(Registries.ENCHANTMENT, Identifier.parse(configEnchName));
-				} catch (Exception e){
-					System.out.println("ERROR! Could not convert string to enchantment, exception="+e);
-					System.out.println("configuredListStr="+configuredListStr);
-					System.out.println("configIngredientItem="+configIngredientItem);
-					return null;
+				if (matItem.toString().equals(configIngredientItem)) {
+					try {
+						return ResourceKey.create(Registries.ENCHANTMENT, Identifier.parse(configEnchName));
+					} catch (Exception e) {
+						System.out.println("ERROR! Could not convert string to enchantment, exception=" + e);
+						System.out.println("configuredListStr=" + configuredListStr);
+						System.out.println("configIngredientItem=" + configIngredientItem);
+						return null;
+					}
 				}
 			}
 		}
