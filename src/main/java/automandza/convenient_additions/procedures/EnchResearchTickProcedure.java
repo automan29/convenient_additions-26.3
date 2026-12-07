@@ -2,6 +2,8 @@ package automandza.convenient_additions.procedures;
 
 //imports
 import automandza.convenient_additions.config.ConAddCommonConfig;
+import automandza.convenient_additions.network.PlayerStringPacketC2S;
+import automandza.convenient_additions.world.ConvAddPlayerSavedData;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.client.Minecraft;
@@ -30,6 +32,7 @@ import java.util.Objects;
 
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 
 public class EnchResearchTickProcedure{
@@ -44,7 +47,7 @@ public class EnchResearchTickProcedure{
 		// Checks that the block entity for the table is not null and a player is opening the menu and then gets the menu
 		if (entity instanceof Player plyr && plyr.containerMenu instanceof ConvenientAdditionsModMenus.MenuAccessor menu0 && initTestBool(world, entity, resTableEntity)){
 			// Gets the unlocked enchantment string list from the player
-			String fullUnlockedEnchStr = entity.getPersistentData().getStringOr("unlockedEnchantList", "hard luck");
+			String fullUnlockedEnchStr = ConvAddPlayerSavedData.getPlayerStringDataFromServer(plyr, "unlockedEnchantList");
 			// Gets the itemStack from the only item slot
 			ItemStack inputIStack = menu0.getSlots().get(0).getItem();
 			
@@ -84,9 +87,9 @@ public class EnchResearchTickProcedure{
 		
 		if (entity instanceof Player plyr && plyr.containerMenu instanceof ConvenientAdditionsModMenus.MenuAccessor menu1 && initTestBool(world, entity, resTableEntity)){
 			// Get existing ench list from player and item input
-			String[] foundUnlockedEnchList = entity.getPersistentData().getStringOr("unlockedEnchantList", "hard luck").split(",");
+			String[] foundUnlockedEnchList = ConvAddPlayerSavedData.getPlayerStringDataFromServer(plyr, "unlockedEnchantList").split(",");
 			String enchUnlocksOutputStr;
-			StringBuilder enchUnlocksOutputStrBuilder = new StringBuilder(entity.getPersistentData().getStringOr("unlockedEnchantList", "hard luck"));
+			StringBuilder enchUnlocksOutputStrBuilder = new StringBuilder(ConvAddPlayerSavedData.getPlayerStringDataFromServer(plyr, "unlockedEnchantList"));
 
 			ArrayList<String> unlocksOutputList = new ArrayList<>(Arrays.asList(foundUnlockedEnchList));
 			ItemStack inputIStack = menu1.getSlots().get(0).getItem();
@@ -202,7 +205,7 @@ public class EnchResearchTickProcedure{
 
 			// output string not empty
 			if (!enchUnlocksOutputStr.equals("hard luck")){
-				entity.getPersistentData().putString("unlockedEnchantList", enchUnlocksOutputStr);
+				ClientPacketDistributor.sendToServer(new PlayerStringPacketC2S("unlockedEnchantList", plyr.toString(), enchUnlocksOutputStr));
 				if ((int) getBlockNBTNumber(world, resTablePos) > -1) {
 					plyr.giveExperienceLevels((int) -getBlockNBTNumber(world, resTablePos));
 					menu1.getSlots().get(0).set(ItemStack.EMPTY);

@@ -2,6 +2,7 @@ package automandza.convenient_additions.procedures;
 
 //imports
 import automandza.convenient_additions.config.ConAddCommonConfig;
+import automandza.convenient_additions.world.ConvAddPlayerSavedData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Entity;
 
@@ -22,14 +23,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Holder;
 
-import java.util.List;
 import java.util.Set;
 import java.util.Iterator;
-import java.util.concurrent.ExecutionException;
-
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import org.jetbrains.annotations.NotNull;
 
 
 public class EnchWMatsOpenTickProcedure {
@@ -41,7 +37,10 @@ public class EnchWMatsOpenTickProcedure {
 
 		BlockPos machinePos = BlockPos.containing(x, y, z);
 		BlockEntity machineEntity = world.getBlockEntity(machinePos);
-		String fullEnchantUnlocksStr = entity.getPersistentData().getStringOr("unlockedEnchantList", "hard luck");
+		String fullEnchantUnlocksStr = "hard luck";
+		if (entity instanceof ServerPlayer svrPlr) {
+			fullEnchantUnlocksStr = ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrPlr, "unlockedEnchantList");
+		}
         String prevGUISlotState = "";
 		if (machineEntity != null) {
 			prevGUISlotState = machineEntity.getPersistentData().getStringOr("previousGUIState", "nuh uh");
@@ -141,8 +140,8 @@ public class EnchWMatsOpenTickProcedure {
 									(outputStack.has(DataComponents.ENCHANTABLE) && !unlkdEnchName.equals("cappy"))
 									|| outputStack.getItem() == Items.ELYTRA
 								) && (
-									   outputStack.getTagEnchantments().isEmpty() 
-									|| (enchCompatibleFromSet(outputStack.getTagEnchantments().keySet(), outEnchHolder))
+									   (outputStack.getTagEnchantments().isEmpty() && outputStack.supportsEnchantment(outEnchHolder))
+									|| (enchCompatibleFromSet(outputStack.getTagEnchantments().keySet(), outEnchHolder) && new ItemStack(outputStack.getItem()).supportsEnchantment(outEnchHolder))
 									|| outputStack.getTagEnchantments().toString().contains(outputEnchantmentStr)
 								) && (
 									!(unlkdEnchLvl > 1 && unlkdEnchName.equals("cappy") && enchMaterial.getItem() == Items.NETHER_STAR)
@@ -341,7 +340,7 @@ public class EnchWMatsOpenTickProcedure {
 		return null;
 	}
 
-	// runs the compatible check built in function on each enchantment in a set
+	// runs the compatible check built-in function on each enchantment in a set
 	public static boolean enchCompatibleFromSet(Set<Holder<Enchantment>> enchantmentSet, Holder<Enchantment> currEnch){
 		Iterator<Holder<Enchantment>> existingItemEnchsIterator = enchantmentSet.iterator();
 

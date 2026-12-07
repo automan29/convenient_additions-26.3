@@ -24,7 +24,7 @@ public class SawmillTakeOutputProcedure {
 			ItemStack sawmillInputItem = _menu.getSlots().get(0).getItem();
 			ItemStack sawmillOutputItem = _menu.getSlots().get(1).getItem();
 			
-			if (getAmountInGUISlot(entity, 0) > 1 && stackCount > 0) {
+			if (sawmillInputItem.getCount() > 1 && stackCount > 0) {
 				if (sawmillInputItem.is(ItemTags.create(Identifier.fromNamespaceAndPath("convenient_additions", "material/bark")))){
 					_menu.getSlots().get(0).remove(stackCount*2);
 				} else if (sawmillOutputItem.is(ItemTags.create(Identifier.parse("minecraft:planks")))){
@@ -39,14 +39,6 @@ public class SawmillTakeOutputProcedure {
 			}
 			_player.containerMenu.broadcastChanges();
 		}
-	}
-
-	private static int getAmountInGUISlot(Entity entity, int sltid) {
-		if (entity instanceof Player player && player.containerMenu instanceof ConvenientAdditionsModMenus.MenuAccessor menuAccessor) {
-			ItemStack stack = menuAccessor.getSlots().get(sltid).getItem();
-			if (stack != null) return stack.getCount();
-		}
-		return 0;
 	}
 
 	private static String getBlockNBTString(LevelAccessor world, BlockPos pos, String tag) {

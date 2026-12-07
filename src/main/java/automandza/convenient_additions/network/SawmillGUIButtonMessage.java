@@ -15,10 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.core.SectionPos;
 
-import automandza.convenient_additions.procedures.SawmillSetSplitProcedure;
-import automandza.convenient_additions.procedures.SawmillSetDoProcedure;
 import automandza.convenient_additions.procedures.SawmillSetDefaultProcedure;
-import automandza.convenient_additions.procedures.SawmillSetCutProcedure;
 import automandza.convenient_additions.ConvenientAdditionsMod;
 
 @EventBusSubscriber
@@ -51,20 +48,13 @@ public record SawmillGUIButtonMessage(int buttonID, int x, int y, int z) impleme
 		if (!world.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z)))
 			return;
 		if (buttonID == 0) {
-
-			SawmillSetDefaultProcedure.execute(world, x, y, z);
-		}
-		if (buttonID == 1) {
-
-			SawmillSetCutProcedure.execute(world, x, y, z);
-		}
-		if (buttonID == 2) {
-
-			SawmillSetSplitProcedure.execute(world, x, y, z);
-		}
-		if (buttonID == 3) {
-
-			SawmillSetDoProcedure.execute(world, x, y, z);
+			SawmillSetDefaultProcedure.execute(world, x, y, z, "default");
+		} else if (buttonID == 1) {
+			SawmillSetDefaultProcedure.execute(world, x, y, z, "cut");
+		} else if (buttonID == 2) {
+			SawmillSetDefaultProcedure.execute(world, x, y, z, "split");
+		} else if (buttonID == 3) {
+			SawmillSetDefaultProcedure.execute(world, x, y, z, "do");
 		}
 	}
 

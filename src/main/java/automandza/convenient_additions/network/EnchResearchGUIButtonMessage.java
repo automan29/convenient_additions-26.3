@@ -1,5 +1,6 @@
 package automandza.convenient_additions.network;
 
+import automandza.convenient_additions.world.ConvAddPlayerSavedData;
 import automandza.convenient_additions.world.inventory.EnchResearchGUIMenu;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -79,7 +80,7 @@ public record EnchResearchGUIButtonMessage(int buttonID, int x, int y, int z) im
 				};
 				srvPlayer.openMenu(menuProvider, buf -> {
 					buf.writeBlockPos(pos);
-					buf.writeUtf(entity.getPersistentData().getStringOr("unlockedEnchantList", "hard luck")); // writes the unlocked list to an utf buffer
+					buf.writeUtf(ConvAddPlayerSavedData.getPlayerStringDataFromServer(entity, "unlockedEnchantList")); // writes the unlocked list to an utf buffer
 				});
 			}
 		}

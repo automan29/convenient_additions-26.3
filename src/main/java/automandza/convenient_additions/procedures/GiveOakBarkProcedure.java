@@ -76,35 +76,25 @@ public class GiveOakBarkProcedure {
 			)) {
 				if (blockstate.getBlock() == Blocks.OAK_LOG || blockstate.getBlock() == Blocks.OAK_WOOD) {
 					current_bark = new ItemStack(ConvenientAdditionsModItems.OAK_BARK.get()).copy();
-				}
-				if (blockstate.getBlock() == Blocks.SPRUCE_LOG || blockstate.getBlock() == Blocks.SPRUCE_WOOD) {
+				} else if (blockstate.getBlock() == Blocks.SPRUCE_LOG || blockstate.getBlock() == Blocks.SPRUCE_WOOD) {
 					current_bark = new ItemStack(ConvenientAdditionsModItems.SPRUCE_BARK.get()).copy();
-				}
-				if (blockstate.getBlock() == Blocks.DARK_OAK_LOG || blockstate.getBlock() == Blocks.DARK_OAK_WOOD) {
+				} else if (blockstate.getBlock() == Blocks.DARK_OAK_LOG || blockstate.getBlock() == Blocks.DARK_OAK_WOOD) {
 					current_bark = new ItemStack(ConvenientAdditionsModItems.DARKOAK_BARK.get()).copy();
-				}
-				if (blockstate.getBlock() == Blocks.BIRCH_LOG || blockstate.getBlock() == Blocks.BIRCH_WOOD) {
+				} else if (blockstate.getBlock() == Blocks.BIRCH_LOG || blockstate.getBlock() == Blocks.BIRCH_WOOD) {
 					current_bark = new ItemStack(ConvenientAdditionsModItems.BIRCH_BARK.get()).copy();
-				}
-				if (blockstate.getBlock() == Blocks.ACACIA_LOG || blockstate.getBlock() == Blocks.ACACIA_WOOD) {
+				} else if (blockstate.getBlock() == Blocks.ACACIA_LOG || blockstate.getBlock() == Blocks.ACACIA_WOOD) {
 					current_bark = new ItemStack(ConvenientAdditionsModItems.ACACIA_BARK.get()).copy();
-				}
-				if (blockstate.getBlock() == Blocks.JUNGLE_LOG || blockstate.getBlock() == Blocks.JUNGLE_WOOD) {
+				} else if (blockstate.getBlock() == Blocks.JUNGLE_LOG || blockstate.getBlock() == Blocks.JUNGLE_WOOD) {
 					current_bark = new ItemStack(ConvenientAdditionsModItems.JUNGLE_BARK.get()).copy();
-				}
-				if (blockstate.getBlock() == Blocks.CHERRY_LOG || blockstate.getBlock() == Blocks.CHERRY_WOOD) {
+				} else if (blockstate.getBlock() == Blocks.CHERRY_LOG || blockstate.getBlock() == Blocks.CHERRY_WOOD) {
 					current_bark = new ItemStack(ConvenientAdditionsModItems.CHERRY_BARK.get()).copy();
-				}
-				if (blockstate.getBlock() == Blocks.MANGROVE_LOG || blockstate.getBlock() == Blocks.MANGROVE_WOOD) {
+				} else if (blockstate.getBlock() == Blocks.MANGROVE_LOG || blockstate.getBlock() == Blocks.MANGROVE_WOOD) {
 					current_bark = new ItemStack(ConvenientAdditionsModItems.MANGROVE_BARK.get()).copy();
-				}
-				if (blockstate.getBlock() == Blocks.PALE_OAK_LOG || blockstate.getBlock() == Blocks.PALE_OAK_WOOD) {
+				} else if (blockstate.getBlock() == Blocks.PALE_OAK_LOG || blockstate.getBlock() == Blocks.PALE_OAK_WOOD) {
 					current_bark = new ItemStack(ConvenientAdditionsModItems.PALE_BARK.get()).copy();
-				}
-				if (blockstate.getBlock() == Blocks.POPLAR_LOG || blockstate.getBlock() == Blocks.POPLAR_WOOD){
+				} else if (blockstate.getBlock() == Blocks.POPLAR_LOG || blockstate.getBlock() == Blocks.POPLAR_WOOD){
 					current_bark = new ItemStack(ConvenientAdditionsModItems.POPLAR_BARK.get()).copy();
-				}
-				if (blockstate.getBlock().toString().equals("convenient_extras:cloud_wood")){
+				} else if (blockstate.getBlock().toString().contains("convenient_extras:cloud_wood")){
 					current_bark = new ItemStack(ConvenientAdditionsModItems.CLOUD_BARK.get()).copy();
 				}
 

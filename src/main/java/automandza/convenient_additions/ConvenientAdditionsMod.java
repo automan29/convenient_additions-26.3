@@ -1,7 +1,7 @@
 package automandza.convenient_additions;
 
 //imports
-import automandza.convenient_additions.armTrim.ConvAddArmourTrimMats;
+import automandza.convenient_additions.world.ConvAddPlayerSavedData;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import org.apache.logging.log4j.Logger;
@@ -73,6 +73,7 @@ public class ConvenientAdditionsMod {
 		ConvAddModCustomTabs.register(modEventBus);
 		modEventBus.addListener(ConvAddModCustomTabs::addCreativeTab);
 		modEventBus.addListener(ConvenientAdditionsModTabs::buildTabContentsVanilla);
+        ConvAddPlayerSavedData.register(modEventBus);
 
 		// config
 		container.registerConfig(ModConfig.Type.SYNCED, ConAddCommonConfig.CONFIG_SPEC);
