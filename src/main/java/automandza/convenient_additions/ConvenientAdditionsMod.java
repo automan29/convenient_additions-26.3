@@ -73,7 +73,6 @@ public class ConvenientAdditionsMod {
 		ConvAddModCustomTabs.register(modEventBus);
 		modEventBus.addListener(ConvAddModCustomTabs::addCreativeTab);
 		modEventBus.addListener(ConvenientAdditionsModTabs::buildTabContentsVanilla);
-        ConvAddPlayerSavedData.register(modEventBus);
 
 		// config
 		container.registerConfig(ModConfig.Type.SYNCED, ConAddCommonConfig.CONFIG_SPEC);

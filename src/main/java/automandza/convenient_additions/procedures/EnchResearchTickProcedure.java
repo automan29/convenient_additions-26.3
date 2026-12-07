@@ -2,17 +2,9 @@ package automandza.convenient_additions.procedures;
 
 //imports
 import automandza.convenient_additions.config.ConAddCommonConfig;
-import automandza.convenient_additions.network.PlayerStringPacketC2S;
 import automandza.convenient_additions.world.ConvAddPlayerSavedData;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -28,7 +20,6 @@ import automandza.convenient_additions.init.ConvenientAdditionsModGameRules;
 
 import java.util.Arrays;
 import java.util.ArrayList;
-import java.util.Objects;
 
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -46,8 +37,9 @@ public class EnchResearchTickProcedure{
 		
 		// Checks that the block entity for the table is not null and a player is opening the menu and then gets the menu
 		if (entity instanceof Player plyr && plyr.containerMenu instanceof ConvenientAdditionsModMenus.MenuAccessor menu0 && initTestBool(world, entity, resTableEntity)){
+			ServerLevel svrLevel = (ServerLevel) world;
 			// Gets the unlocked enchantment string list from the player
-			String fullUnlockedEnchStr = ConvAddPlayerSavedData.getPlayerStringDataFromServer(plyr, "unlockedEnchantList");
+			String fullUnlockedEnchStr = ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrLevel, plyr, "unlockedEnchantList");
 			// Gets the itemStack from the only item slot
 			ItemStack inputIStack = menu0.getSlots().get(0).getItem();
 			
@@ -86,10 +78,11 @@ public class EnchResearchTickProcedure{
 		BlockState resTableState = world.getBlockState(resTablePos);
 		
 		if (entity instanceof Player plyr && plyr.containerMenu instanceof ConvenientAdditionsModMenus.MenuAccessor menu1 && initTestBool(world, entity, resTableEntity)){
+			ServerLevel svrLevel = (ServerLevel) world;
 			// Get existing ench list from player and item input
-			String[] foundUnlockedEnchList = ConvAddPlayerSavedData.getPlayerStringDataFromServer(plyr, "unlockedEnchantList").split(",");
+			String[] foundUnlockedEnchList = ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrLevel, plyr, "unlockedEnchantList").split(",");
 			String enchUnlocksOutputStr;
-			StringBuilder enchUnlocksOutputStrBuilder = new StringBuilder(ConvAddPlayerSavedData.getPlayerStringDataFromServer(plyr, "unlockedEnchantList"));
+			StringBuilder enchUnlocksOutputStrBuilder = new StringBuilder(ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrLevel, plyr, "unlockedEnchantList"));
 
 			ArrayList<String> unlocksOutputList = new ArrayList<>(Arrays.asList(foundUnlockedEnchList));
 			ItemStack inputIStack = menu1.getSlots().get(0).getItem();
@@ -157,7 +150,7 @@ public class EnchResearchTickProcedure{
 									currEnchUnlocked = true;
 								} else if (foundEnchName.equals(foundUnlkdEnName)){
 									// upgrade player unlocked enchantment
-									// each entry structure - <name>:<level>,
+									// each entry structure/format - <name>:<level>,
 									unlocksOutputList.set(i, foundUnlkdEnName+":"+Math.min(getUnlockedValueOfEnchLvl(world, foundUnlkdEnVal, foundEnchLvl), convertEnchantmentStrToMaxLvl(foundUnlkdEnName)));
 									currEnchUnlocked = true;
 								}
@@ -205,7 +198,8 @@ public class EnchResearchTickProcedure{
 
 			// output string not empty
 			if (!enchUnlocksOutputStr.equals("hard luck")){
-				ClientPacketDistributor.sendToServer(new PlayerStringPacketC2S("unlockedEnchantList", plyr.toString(), enchUnlocksOutputStr));
+				//ClientPacketDistributor.sendToServer(new PlayerStringPacketC2S("unlockedEnchantList", plyr.toString(), enchUnlocksOutputStr));
+				ConvAddPlayerSavedData.setPlayerDataOnWorldFile(svrLevel, plyr, "unlockedEnchantList", enchUnlocksOutputStr);
 				if ((int) getBlockNBTNumber(world, resTablePos) > -1) {
 					plyr.giveExperienceLevels((int) -getBlockNBTNumber(world, resTablePos));
 					menu1.getSlots().get(0).set(ItemStack.EMPTY);
@@ -314,19 +308,22 @@ public class EnchResearchTickProcedure{
 		}
 
 		// config replacement or new enhancements :o
-		String[] fullConfiguredList = ConAddCommonConfig.CUSTOM_ENHANCE_ENCH_LIST.getRaw().split("\\|");
-		for (String configuredListStr : fullConfiguredList){
-			String[] subConfList = configuredListStr.split(",");
-			String configEnchName = subConfList[0].replaceAll("\s*", "").toLowerCase();
-			int configEnchMaxLvl;
-			try {
-				configEnchMaxLvl = Integer.parseInt(subConfList[3].replaceAll("\s*", ""));
-				if (inputEnchant.equals(configEnchName.replaceFirst(".+:", ""))){
-					return configEnchMaxLvl;
+		if (!ConAddCommonConfig.CUSTOM_ENHANCE_ENCH_LIST.getRaw().isEmpty()){
+			String[] fullConfiguredList = ConAddCommonConfig.CUSTOM_ENHANCE_ENCH_LIST.getRaw().split("\\|");
+
+			for (String configuredListStr : fullConfiguredList){
+				String[] subConfList = configuredListStr.split(",");
+				String configEnchName = subConfList[0].replaceAll("\s*", "").toLowerCase();
+				int configEnchMaxLvl;
+				try {
+					configEnchMaxLvl = Integer.parseInt(subConfList[3].replaceAll("\s*", ""));
+					if (inputEnchant.equals(configEnchName.replaceFirst(".+:", ""))){
+						return configEnchMaxLvl;
+					}
+				} catch (Exception e){
+					System.out.println("ERROR! found config max level or name was invalid, exception="+e);
+					System.out.println("configuredListStr="+configuredListStr);
 				}
-			} catch (Exception e){
-				System.out.println("ERROR! found config max level or name was invalid, exception="+e);
-				System.out.println("configuredListStr="+configuredListStr);
 			}
 		}
 

@@ -3,6 +3,7 @@ package automandza.convenient_additions.procedures;
 //imports
 import automandza.convenient_additions.config.ConAddCommonConfig;
 import automandza.convenient_additions.world.ConvAddPlayerSavedData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Entity;
 
@@ -38,8 +39,8 @@ public class EnchWMatsOpenTickProcedure {
 		BlockPos machinePos = BlockPos.containing(x, y, z);
 		BlockEntity machineEntity = world.getBlockEntity(machinePos);
 		String fullEnchantUnlocksStr = "hard luck";
-		if (entity instanceof ServerPlayer svrPlr) {
-			fullEnchantUnlocksStr = ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrPlr, "unlockedEnchantList");
+		if (entity instanceof ServerPlayer svrPlr && world instanceof ServerLevel serverLevel) {
+			fullEnchantUnlocksStr = ConvAddPlayerSavedData.getPlayerStringDataFromServer(serverLevel, svrPlr, "unlockedEnchantList");
 		}
         String prevGUISlotState = "";
 		if (machineEntity != null) {

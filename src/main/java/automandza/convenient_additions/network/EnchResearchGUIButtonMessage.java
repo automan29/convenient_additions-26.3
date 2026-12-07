@@ -2,6 +2,7 @@ package automandza.convenient_additions.network;
 
 import automandza.convenient_additions.world.ConvAddPlayerSavedData;
 import automandza.convenient_additions.world.inventory.EnchResearchGUIMenu;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -66,6 +67,7 @@ public record EnchResearchGUIButtonMessage(int buttonID, int x, int y, int z) im
 		if (buttonID == 1){
 			BlockPos pos = BlockPos.containing(x, y, z);
 			if (entity instanceof ServerPlayer srvPlayer) {
+				ServerLevel svrLevel = (ServerLevel) world;
 				MenuProvider menuProvider = new MenuProvider() {					
 					@Override
 					public Component getDisplayName() {
@@ -80,7 +82,7 @@ public record EnchResearchGUIButtonMessage(int buttonID, int x, int y, int z) im
 				};
 				srvPlayer.openMenu(menuProvider, buf -> {
 					buf.writeBlockPos(pos);
-					buf.writeUtf(ConvAddPlayerSavedData.getPlayerStringDataFromServer(entity, "unlockedEnchantList")); // writes the unlocked list to an utf buffer
+					buf.writeUtf(ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrLevel, entity, "unlockedEnchantList")); // writes the unlocked list to an utf buffer
 				});
 			}
 		}
