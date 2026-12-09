@@ -1,6 +1,8 @@
 package automandza.convenient_additions.procedures;
 
 //imports
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.Blocks;
@@ -28,8 +30,8 @@ public class PutOutFiresProcedure {
 		if (entity == null){
 			return;
 		}
-		if (world instanceof ServerLevel _level)
-{
+
+		if (world instanceof ServerLevel _level){
 			// spawn particles
 			BlockPos closeParticlePos = getBlockPosFromEntDir(entity, 1);
 			BlockPos medParticlePos = getBlockPosFromEntDir(entity, 4);

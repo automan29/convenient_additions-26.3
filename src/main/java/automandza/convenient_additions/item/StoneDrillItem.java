@@ -166,7 +166,6 @@ public class StoneDrillItem extends Item {
 	@Override
 	public boolean supportsEnchantment(@NonNull ItemStack stack, Holder<Enchantment> enchantment) {
 		String enchString = enchantment.toString().toLowerCase();
-		System.out.println("enchString="+enchString);
 		return (enchantment.value().isSupportedItem(stack) && !(enchString.contains("enchantment silk touch") || enchString.contains("enchantment fortune") || enchString.contains("enchantment mending") || enchString.contains("enchantment unbreaking")));
     }
 

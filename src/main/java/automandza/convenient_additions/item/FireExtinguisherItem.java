@@ -1,6 +1,8 @@
 package automandza.convenient_additions.item;
 
 //imports
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -27,7 +29,7 @@ public class FireExtinguisherItem extends Item {
 		super(properties.durability(120).repairable(TagKey.create(Registries.ITEM, Identifier.parse("convenient_additions:fire_extinguisher_repair_items")))
 				.attributes(ItemAttributeModifiers.builder().add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 0.2, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
 						.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -3, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build())
-				.enchantable(1));
+				.enchantable(23));
 	}
 
 	@Override
@@ -37,7 +39,14 @@ public class FireExtinguisherItem extends Item {
 
 	@Override
 	public boolean mineBlock(ItemStack itemstack, Level world, BlockState blockstate, BlockPos pos, LivingEntity entity) {
-		return true;
+		return false;
+	}
+
+	// sets usable enchantments
+	@Override
+	public boolean supportsEnchantment(@NonNull ItemStack stack, Holder<Enchantment> enchantment) {
+		String enchString = enchantment.toString().toLowerCase();
+		return (enchString.contains("soulbound") || enchString.contains("enchantment mending") || enchString.contains("enchantment unbreaking") || enchString.contains("soul bound"));
 	}
 
 	@Override
