@@ -22,8 +22,6 @@ import java.util.Arrays;
 import java.util.ArrayList;
 
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 
 public class EnchResearchTickProcedure{
@@ -114,7 +112,7 @@ public class EnchResearchTickProcedure{
 			//endregion
 
 
-			if (inputIStack != ItemStack.EMPTY){
+			if (inputIStack != ItemStack.EMPTY && plyr.experienceLevel >= getExpCost(world, resTablePos)){
 				String fullComponentString = ""+inputIStack.getComponents();
 				if (fullComponentString.contains("minecraft:enchantment /")) {
 					// Check for cheaters
@@ -198,10 +196,12 @@ public class EnchResearchTickProcedure{
 
 			// output string not empty
 			if (!enchUnlocksOutputStr.equals("hard luck")){
-				//ClientPacketDistributor.sendToServer(new PlayerStringPacketC2S("unlockedEnchantList", plyr.toString(), enchUnlocksOutputStr));
+				// saves enhancement list
 				ConvAddPlayerSavedData.setPlayerDataOnWorldFile(svrLevel, plyr, "unlockedEnchantList", enchUnlocksOutputStr);
-				if ((int) getBlockNBTNumber(world, resTablePos) > -1) {
-					plyr.giveExperienceLevels((int) -getBlockNBTNumber(world, resTablePos));
+
+				// removes item and experience
+				if ((int) getExpCost(world, resTablePos) > -1 && plyr.experienceLevel >= getExpCost(world, resTablePos)) {
+					plyr.giveExperienceLevels((int) -getExpCost(world, resTablePos));
 					menu1.getSlots().get(0).set(ItemStack.EMPTY);
 				}
 			} else {
@@ -343,10 +343,11 @@ public class EnchResearchTickProcedure{
 	}
 
 	// other functions
-	private static double getBlockNBTNumber(LevelAccessor world, BlockPos pos) {
+	private static double getExpCost(LevelAccessor world, BlockPos pos) {
 		BlockEntity blockEntity = world.getBlockEntity(pos);
-		if (blockEntity != null)
+		if (blockEntity != null){
 			return blockEntity.getPersistentData().getDoubleOr("xpCost", 0);
+			}
 		return -1;
 	}
 }
