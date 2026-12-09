@@ -21,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Stream;
 import java.util.List;
@@ -164,8 +165,9 @@ public class StoneDrillItem extends Item {
 	// sets usable enchantments
 	@Override
 	public boolean supportsEnchantment(@NonNull ItemStack stack, Holder<Enchantment> enchantment) {
-		String enchString = enchantment.toString();
-		return (enchString.contains("Enchantment Efficiency") || enchString.contains("Enchantment Infusion") || enchString.contains("Enchantment Dwarvern Instincts"));
+		String enchString = enchantment.toString().toLowerCase();
+		System.out.println("enchString="+enchString);
+		return (enchantment.value().isSupportedItem(stack) && !(enchString.contains("enchantment silk touch") || enchString.contains("enchantment fortune") || enchString.contains("enchantment mending") || enchString.contains("enchantment unbreaking")));
     }
 
 	// does Dwarvern Instincts enchantment effects
