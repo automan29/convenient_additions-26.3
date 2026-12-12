@@ -135,20 +135,7 @@ public class StoneDrillItem extends Item {
 		//endregion
 
 		// adds fuel cost for specific blocks (do this last)
-		if (Stream.of(BlockTags.create(Identifier.parse("c:flowers"))).anyMatch(blockstate::is)
-			|| Stream.of(BlockTags.create(Identifier.parse("minecraft:leaves"))).anyMatch(blockstate::is)
-			|| Stream.of(BlockTags.create(Identifier.parse("minecraft:snow"))).anyMatch(blockstate::is)) {
-			drillFuelCount -= 0.25f;
-		} else if (Stream.of(BlockTags.create(Identifier.parse("c:gravels"))).anyMatch(blockstate::is)
-			|| Stream.of(BlockTags.create(Identifier.parse("c:sands"))).anyMatch(blockstate::is)
-			|| Stream.of(BlockTags.create(Identifier.parse("minecraft:dirt"))).anyMatch(blockstate::is)
-			|| Stream.of(BlockTags.create(Identifier.parse("minecraft:ice"))).anyMatch(blockstate::is)){
-			drillFuelCount -= 0.5f;
-		} else if (Stream.of(BlockTags.create(Identifier.parse("c:netherracks"))).anyMatch(blockstate::is)){
-			drillFuelCount -= 0.75f;
-		} else {
-			drillFuelCount -= 1f;
-		}
+		drillFuelCount -= getFuelCostForBlock(blockstate);
 
 		//outputs the NBT stuff
 		final float drFulCOut = drillFuelCount;
@@ -272,7 +259,38 @@ public class StoneDrillItem extends Item {
 	public boolean isCorrectToolForDrops(ItemStack itemstack, @NonNull BlockState blockstate) {
 		return customExcludesBlockstate(blockstate);
 	}
-	
+
+
+	public double getFuelCostForBlock(BlockState blkState){
+		if (
+				Stream.of(BlockTags.create(Identifier.parse("c:flowers"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("minecraft:leaves"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("minecraft:crops"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("minecraft:snow"))).anyMatch(blkState::is)) {
+			return 0.25f;
+		}
+
+		if (
+				Stream.of(BlockTags.create(Identifier.parse("c:gravels"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("c:sands"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("minecraft:moss_blocks"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("minecraft:dirt"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("minecraft:grass_blocks"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("minecraft:ice"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("minecraft:mineable/shovel"))).anyMatch(blkState::is)){
+					return 0.5f;
+		}
+
+		if (
+				Stream.of(BlockTags.create(Identifier.parse("c:netherracks"))).anyMatch(blkState::is)
+				|| Stream.of(BlockTags.create(Identifier.parse("c:sandstone/blocks"))).anyMatch(blkState::is)){
+			return 0.75f;
+		}
+
+		return 1d;
+	}
+
+
 	public boolean customExcludesBlockstate(BlockState blockstate){
 		// blocks that cannot be broken with the drill
 		return !(List.of(Blocks.SPAWNER, Blocks.AMETHYST_BLOCK, Blocks.TRIAL_SPAWNER, Blocks.SCULK_CATALYST, Blocks.SCULK_SENSOR, Blocks.SCULK_SHRIEKER, Blocks.BUDDING_AMETHYST, ConvenientAdditionsModBlocks.ARM_ORE_BLOCK.get()).contains(blockstate.getBlock())

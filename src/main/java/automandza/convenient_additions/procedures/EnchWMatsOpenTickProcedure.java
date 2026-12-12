@@ -295,7 +295,7 @@ public class EnchWMatsOpenTickProcedure {
 		if (matItem == Items.DIAMOND_BLOCK){
 			return Enchantments.FORTUNE;
 		}
-		if (matItem == Items.TOTEM_OF_UNDYING){
+		if (matItem == Items.FISHING_ROD){
 			return Enchantments.LOYALTY;
 		}
 		if (matItem == Items.WIND_CHARGE){
@@ -313,7 +313,7 @@ public class EnchWMatsOpenTickProcedure {
 		if (matItem == Items.REDSTONE_BLOCK){
 			return Enchantments.EFFICIENCY;
 		}
-		if (matItem.toString().equals("convenient_extras:premium_ingot")){
+		if (matItem == Items.IRON_SWORD){
 			return Enchantments.POWER;
 		}
 		if (matItem.toString().equals("convenient_extras:hydropi_ingot")){

@@ -324,9 +324,9 @@ public class UnlockedEnchTipsGUIScreen extends AbstractContainerScreen<UnlockedE
                 case "fire protection" -> "I may be biased but it is a very effective tool indeed";
                 case "sharpness" -> "Iron sharpens iron";
                 case "protection" -> "Hard to come by, partly refined";
-                case "power" -> "Normally this would cost a micro-transaction but it'll do";
+                case "power" -> "It's like throwing daggers";
                 case "efficiency" -> "Usually used in contraptions but should speed stuff up";
-                case "loyalty" -> "No LOYALTY";
+                case "loyalty" -> "You gotta reel it back in!";
                 case "dwarvern instincts" -> "For rock and stone! but seriously this item is neither of them";
                 case "infusion" -> "Where did his arms and legsgo?";
                 case "curse of binding", "curse of vanishing" -> "This can't be made. You just wasted your XP...";
