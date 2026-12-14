@@ -145,8 +145,8 @@
               "type": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 0,
-                "max": 3
+                "min": 1,
+                "max": 5
               }
             }
           ]
@@ -163,7 +163,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:ender_pearl",
-          "weight": 6,
+          "weight": 4,
           "modifier": {
               "type": "minecraft:set_count",
               "count": {
@@ -176,7 +176,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:golden_carrot",
-          "weight": 8,
+          "weight": 6,
           "modifier": [
             {
               "type": "minecraft:set_count",
@@ -231,7 +231,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 1
+                "max": 2
               }
             }
           ]
@@ -269,7 +269,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 2,
-                "max": 3
+                "max": 7
               }
             }
         },
@@ -298,7 +298,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 1
+                "max": 2
               }
             }
           ]
@@ -352,7 +352,7 @@
               "type": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 0,
+                "min": 1,
                 "max": 8
               }
             }
@@ -360,26 +360,16 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:chainmail_chestplate",
+          "name": "convenient_additions:parse_premium_ingot",
           "weight": 3,
-          "modifier": [
-            {
+          "modifier": {
               "type": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 1
-              }
-            },
-            {
-              "type": "minecraft:enchant_with_levels",
-              "levels": {
-                "type": "minecraft:uniform",
-                "min": 5,
-                "max": 20
+                "max": 3
               }
             }
-          ]
         }
       ]
     }

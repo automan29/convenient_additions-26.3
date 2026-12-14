@@ -46,7 +46,7 @@ public class FireExtinguisherItem extends Item {
 	@Override
 	public boolean supportsEnchantment(@NonNull ItemStack stack, Holder<Enchantment> enchantment) {
 		String enchString = enchantment.toString().toLowerCase();
-		return (enchString.contains("soulbound") || enchString.contains("enchantment mending") || enchString.contains("enchantment unbreaking") || enchString.contains("soul bound"));
+		return (enchString.contains("enchantment flame") || enchString.contains("soulbound") || enchString.contains("enchantment mending") || enchString.contains("enchantment unbreaking") || enchString.contains("soul bound"));
 	}
 
 	@Override

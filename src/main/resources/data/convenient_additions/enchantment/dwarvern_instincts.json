@@ -2,19 +2,19 @@
   "description": {
     "translate": "enchantment.convenient_additions.dwarvern_instincts"
   },
-  "primary_items": "convenient_additions:stone_drill",
+  "primary_items": "#minecraft:pickaxes",
   "supported_items": "#minecraft:pickaxes",
-  "weight": 6,
+  "weight": 5,
   "max_level": 3,
   "min_cost": {
-    "base": 1,
-    "per_level_above_first": 10
+    "base": 2,
+    "per_level_above_first": 5
   },
   "max_cost": {
-    "base": 6,
-    "per_level_above_first": 10
+    "base": 20,
+    "per_level_above_first": 5
   },
-  "anvil_cost": 4,
+  "anvil_cost": 2,
   "slots": [
     "any"
   ],

@@ -313,11 +313,11 @@ public class UnlockedEnchTipsGUIScreen extends AbstractContainerScreen<UnlockedE
                 case "silk touch" -> "Silk touch? That reminds me of the land flowing with milk and ....";
                 case "smite" -> "Fish!";
                 case "soul speed" -> "Its suppose to slow you down even more, we found it can do the opposite";
-                case "sweeping edge" -> "If only the blade could go through them";
+                case "sweeping edge" -> "If only the blade could pass through monsters, like a ghost";
                 case "swift sneak" -> "Never skip leg day";
                 case "wind burst" -> "Why are those trial things so big?";
                 case "fortune" -> "This would sell for a fortune";
-                case "looting" -> "It works similarly to a specific monster in a thunderstorm";
+                case "looting" -> "It works similarly to a monster that absorbs thunderstorms";
                 case "riptide" -> "Once you've made the armour it'll make sense";
                 case "frost walker" -> "Ignore how this fits, where the electricity supply comes from, or how it is powerful enough";
                 case "density" -> "It is said to cure mortality, but Friedrich Nietzsche never interacted with its brilliance.";
