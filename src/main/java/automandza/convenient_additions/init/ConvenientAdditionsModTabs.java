@@ -50,6 +50,8 @@ public class ConvenientAdditionsModTabs {
 			tabData.accept(ConvenientAdditionsModItems.REGULAR_PEARL.get());
 		} else if (tabData.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS){
 			tabData.accept(ConvenientAdditionsModBlocks.DECORATION_STATION.get().asItem());
+		} else if (tabData.getTabKey() == CreativeModeTabs.SPAWN_EGGS){
+			tabData.accept(ConvenientAdditionsModItems.HAMSTER_SPAWN_EGG.get());
 		}
 	}
 }

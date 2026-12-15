@@ -19,6 +19,4 @@ public class ConvenientAdditionsModModels {
 	public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
 		event.registerLayerDefinition(ModelitemEnhancementMachine.LAYER_LOCATION, ModelitemEnhancementMachine::createBodyLayer);
 	}
-
-	//public static final ModelLayerLocation HAMSTER = register("hamster");
 }

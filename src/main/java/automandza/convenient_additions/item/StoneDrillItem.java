@@ -294,12 +294,11 @@ public class StoneDrillItem extends Item {
 	public boolean customExcludesBlockstate(BlockState blockstate){
 		// blocks that cannot be broken with the drill
 		return !(List.of(Blocks.SPAWNER, Blocks.AMETHYST_BLOCK, Blocks.TRIAL_SPAWNER, Blocks.SCULK_CATALYST, Blocks.SCULK_SENSOR, Blocks.SCULK_SHRIEKER, Blocks.BUDDING_AMETHYST, ConvenientAdditionsModBlocks.ARM_ORE_BLOCK.get()).contains(blockstate.getBlock())
-				|| blockstate.getBlock().toString().contains("_ore")
 				|| Stream.of(BlockTags.create(Identifier.parse("c:obsidians"))).anyMatch(blockstate::is)
 				|| Stream.of(BlockTags.create(Identifier.parse("c:storage_blocks"))).anyMatch(blockstate::is)
 				|| Stream.of(BlockTags.create(Identifier.parse("minecraft:logs"))).anyMatch(blockstate::is)
 				|| Stream.of(BlockTags.create(Identifier.parse("c:chests"))).anyMatch(blockstate::is)
-				|| (Stream.of(BlockTags.create(Identifier.parse("c:ores"))).anyMatch(blockstate::is) && !Stream.of(BlockTags.create(Identifier.parse("c:ores/coal"))).anyMatch(blockstate::is)));
+				|| ((Stream.of(BlockTags.create(Identifier.parse("c:ores"))).anyMatch(blockstate::is) || blockstate.getBlock().toString().contains("_ore")) && !Stream.of(BlockTags.create(Identifier.parse("c:ores/coal"))).anyMatch(blockstate::is)));
 	}
 
 

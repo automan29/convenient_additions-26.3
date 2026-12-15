@@ -1,9 +1,12 @@
 package automandza.convenient_additions;
 
 //imports
+import automandza.convenient_additions.client.renderer.HamsterRenderer;
 import automandza.convenient_additions.world.ConvAddPlayerSavedData;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 

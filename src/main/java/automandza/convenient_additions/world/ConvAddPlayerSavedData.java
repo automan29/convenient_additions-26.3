@@ -61,7 +61,7 @@ public class ConvAddPlayerSavedData {
                     }
                 }
             } else {
-                System.out.println("File is empty");
+                //System.out.println("File is empty");
             }
 
         } catch (IOException e) {

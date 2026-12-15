@@ -74,5 +74,7 @@
   "advancements.doer_2.descr": "You have done again!",
   "advancements.doer_2.title": "Doer 2",
   "entity.convenient_additions.snow_creeper": "Snow Creeper",
-  "item.convenient_additions.parse_premium_ingot": "Loot?"
+  "item.convenient_additions.parse_premium_ingot": "Loot?",
+  "item.convenient_additions.hamster_spawn_egg": "Hamster Spawn Egg",
+  "entity.convenient_additions.hamster": "Hamster"
 }
