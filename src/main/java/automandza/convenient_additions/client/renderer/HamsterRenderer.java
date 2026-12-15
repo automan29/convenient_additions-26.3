@@ -29,5 +29,7 @@ public class HamsterRenderer extends MobRenderer<HamsterEntity, HamsterRenderSta
         super.extractRenderState(entity, state, partialTicks);
 
         state.idleAnimState.copyFrom(entity.idleAnimState);
+        state.noseMoveAnimState.copyFrom(entity.noseMoveAnimState);
+        state.stretchAnimState.copyFrom(entity.stretchAnimState);
     }
 }

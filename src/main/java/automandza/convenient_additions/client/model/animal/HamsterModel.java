@@ -45,11 +45,6 @@ public class HamsterModel extends EntityModel<HamsterRenderState> {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        //partdefinition.addOrReplaceChild("right_hind_leg", CubeListBuilder.create().texOffs(0, 0).addBox(0F, 0F, 0F, 0F, 0F, 0F, new CubeDeformation(0.0F)), PartPose.ZERO);
-        //partdefinition.addOrReplaceChild("left_hind_leg",   CubeListBuilder.create().texOffs(0, 0).addBox(0F, 0F, 0F, 0F, 0F, 0F, new CubeDeformation(0.0F)), PartPose.ZERO);
-        //partdefinition.addOrReplaceChild("right_front_leg", CubeListBuilder.create().texOffs(0, 0).addBox(0F, 0F, 0F, 0F, 0F, 0F, new CubeDeformation(0.0F)), PartPose.ZERO);
-        //partdefinition.addOrReplaceChild("left_front_leg",   CubeListBuilder.create().texOffs(0, 0).addBox(0F, 0F, 0F, 0F, 0F, 0F, new CubeDeformation(0.0F)), PartPose.ZERO);
-
         PartDefinition BackLegs = partdefinition.addOrReplaceChild("BackLegs", CubeListBuilder.create().texOffs(0, 0).addBox(3.0F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 0).addBox(0.0F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 24.0F, 3.0F));
 
@@ -78,8 +73,12 @@ public class HamsterModel extends EntityModel<HamsterRenderState> {
     public void setupAnim(HamsterRenderState state) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
 
-        this.walkingAnim.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 1f, 1f);
-        this.idleAnim.apply(state.idleAnimState, state.ageInTicks, 1f);
+        this.walkingAnim.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 10f, 10f);
+
+
+        this.noseMoveAnim.apply(state.noseMoveAnimState, state.ageInTicks);
+        this.stretchAnim.apply(state.stretchAnimState, state.ageInTicks);
+        this.idleAnim.apply(state.idleAnimState, state.ageInTicks);
     }
 
     private void applyHeadRotation(float headYaw, float headPitch) {

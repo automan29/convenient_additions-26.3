@@ -1,5 +1,6 @@
 package automandza.convenient_additions.entity;
 
+import automandza.convenient_additions.init.ConvenientAdditionsModEntities;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -23,37 +24,48 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 
-public class HamsterEntity extends PathfinderMob {
-    public double HamsterScale;
+public class HamsterEntity extends Animal {
 
     public AnimationState idleAnimState = new AnimationState();
+    public AnimationState stretchAnimState = new AnimationState();
+    public AnimationState noseMoveAnimState = new AnimationState();
+
     private int animationTimeout = 0;
-    private int idleAnimId;
+    int randomIdleAnimID;
 
     public HamsterEntity(EntityType<? extends HamsterEntity> type, Level level){
         super(type, level);
     }
 
     // Animate me!
-    private void setupAnimationStates(){
-        if(animationTimeout <= 0){
-            idleAnimId = (int) Math.round(Math.random()*2);
-            switch (idleAnimId){
-                case 1:
-                    // noseMove (2s)
-                    animationTimeout = 40;
-                    break;
-                case 2:
-                    // stretch (2.75s)
-                    animationTimeout = 55;
-                    break;
-                default:
-                    // idle (2.75s)
-                    animationTimeout = 55;
-                    break;
+    private void setupAnimationStates() {
+        if (!this.walkAnimation.isMoving()){
+            if (this.animationTimeout <= 0) {
+                randomIdleAnimID = (int) Math.round(Math.random() * 2d);
+                switch (randomIdleAnimID) {
+                    case 1:
+                        // nose move
+                        this.animationTimeout = 60 + (int) Math.round(Math.random() * 50);
+                        this.noseMoveAnimState.start(this.tickCount);
+                        break;
+                    case 2:
+                        // stretch
+                        this.animationTimeout = 60 + (int) Math.round(Math.random() * 50);
+                        this.stretchAnimState.start(this.tickCount);
+                        break;
+                    default:
+                        // idle
+                        this.animationTimeout = 45 + (int) Math.round(Math.random() * 50);
+                        this.idleAnimState.start(this.tickCount);
+                        break;
+                }
+            } else {
+                this.animationTimeout--;
             }
         } else {
-            animationTimeout--;
+            this.noseMoveAnimState.stop();
+            this.stretchAnimState.stop();
+            this.idleAnimState.stop();
         }
     }
 
@@ -71,7 +83,7 @@ public class HamsterEntity extends PathfinderMob {
         super.registerGoals();
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 3d));
-        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 1d));
+        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.4d));
     }
 
     public static AttributeSupplier.Builder createAttributes(){
@@ -93,20 +105,18 @@ public class HamsterEntity extends PathfinderMob {
     }
 
     public SpawnGroupData finalizeSpawn(@NonNull ServerLevelAccessor level, @NonNull DifficultyInstance difficulty, @NonNull EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData) {
-        HamsterScale = 1d;
         return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
-//    @Override
-//    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-//        return this;
-//    }
+    @Override
+    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+       return ConvenientAdditionsModEntities.HAMSTER.get().create(serverLevel, EntitySpawnReason.BREEDING);
+    }
 
     public boolean isFood(@Nullable ItemStack iStack){
         if (iStack == null || iStack.isEmpty()){
             return false;
         }
-        HamsterScale += 0.2d;
         return true;
     }
 

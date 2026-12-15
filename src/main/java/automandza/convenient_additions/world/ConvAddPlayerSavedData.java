@@ -60,8 +60,6 @@ public class ConvAddPlayerSavedData {
                         return foundDataString;
                     }
                 }
-            } else {
-                //System.out.println("File is empty");
             }
 
         } catch (IOException e) {
