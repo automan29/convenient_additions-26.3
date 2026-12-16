@@ -25,8 +25,6 @@ public class HamsterModel extends EntityModel<HamsterRenderState> {
     private final KeyframeAnimation stretchAnim;
     private final KeyframeAnimation noseMoveAnim;
 
-    public int hamsterScale;
-
     public HamsterModel(ModelPart root){
         super(root);
         this.BackLegs = root.getChild("BackLegs");

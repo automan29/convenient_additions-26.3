@@ -244,6 +244,7 @@ public class EnchWMatsGUIMenu extends AbstractContainerMenu implements Convenien
 	@Override
 	public void removed(Player playerIn) {
 		super.removed(playerIn);
+		playerIn.containerMenu.getSlot(3).set(ItemStack.EMPTY);
 		if (!bound && playerIn instanceof ServerPlayer serverPlayer) {
 			if (!serverPlayer.isAlive() || serverPlayer.hasDisconnected()) {
 				for (int j = 0; j < internal.getContainerSize(); ++j) {
