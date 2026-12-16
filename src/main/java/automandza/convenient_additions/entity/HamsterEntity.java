@@ -4,28 +4,29 @@ import automandza.convenient_additions.init.ConvenientAdditionsModEntities;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.BegGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 
 public class HamsterEntity extends Animal {
-
     public AnimationState idleAnimState = new AnimationState();
     public AnimationState stretchAnimState = new AnimationState();
     public AnimationState noseMoveAnimState = new AnimationState();
@@ -41,7 +42,7 @@ public class HamsterEntity extends Animal {
     private void setupAnimationStates() {
         if (!this.walkAnimation.isMoving()){
             if (this.animationTimeout <= 0) {
-                randomIdleAnimID = (int) Math.round(Math.random() * 2d);
+                this.randomIdleAnimID = (int) Math.round(Math.random() * 2d);
                 switch (randomIdleAnimID) {
                     case 1:
                         // nose move
@@ -49,9 +50,11 @@ public class HamsterEntity extends Animal {
                         this.noseMoveAnimState.start(this.tickCount);
                         break;
                     case 2:
-                        // stretch
-                        this.animationTimeout = 60 + (int) Math.round(Math.random() * 50);
-                        this.stretchAnimState.start(this.tickCount);
+                        if (!this.isInWater()) {
+                            // stretch
+                            this.animationTimeout = 60 + (int) Math.round(Math.random() * 50);
+                            this.stretchAnimState.start(this.tickCount);
+                        }
                         break;
                     default:
                         // idle
@@ -83,7 +86,7 @@ public class HamsterEntity extends Animal {
         super.registerGoals();
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 3d));
-        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.4d));
+        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.5d));
     }
 
     public static AttributeSupplier.Builder createAttributes(){
@@ -92,17 +95,11 @@ public class HamsterEntity extends Animal {
                 .add(Attributes.MOVEMENT_SPEED, 0.2d);
     }
 
-    protected void defineSynchedData(SynchedEntityData.Builder entityData) {
-        super.defineSynchedData(entityData);
+    public double getHamsterScale(float tickCount){
+        return this.getPersistentData().getDoubleOr("hamster_scale", 1d);
     }
 
-    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
-        super.addAdditionalSaveData(output);
-    }
 
-    protected void readAdditionalSaveData(@NonNull ValueInput input) {
-        super.readAdditionalSaveData(input);
-    }
 
     public SpawnGroupData finalizeSpawn(@NonNull ServerLevelAccessor level, @NonNull DifficultyInstance difficulty, @NonNull EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData) {
         return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
@@ -114,19 +111,31 @@ public class HamsterEntity extends Animal {
     }
 
     public boolean isFood(@Nullable ItemStack iStack){
-        if (iStack == null || iStack.isEmpty()){
-            return false;
+        return iStack.getItem() == Items.WHEAT_SEEDS;
+    }
+
+
+    /*@Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        double hamsterScale = this.getPersistentData().getDoubleOr("hamster_scale", 1d);
+        if (itemStack.getItem() != Items.WHEAT_SEEDS && !itemStack.isEmpty()) {
+            itemStack.shrink(1);
+            this.getPersistentData().putDouble("hamster_scale", Math.min(80, hamsterScale + (Math.max(1d, hamsterScale) * 0.02d)));
+            this.setHitboxScale(this.getPersistentData().getDoubleOr("hamster_scale", 1d));
+            return InteractionResult.SUCCESS;
         }
-        return true;
+        return super.mobInteract(player, hand);
     }
 
-    protected void applyImplicitComponents(@NonNull DataComponentGetter components) {
-        this.applyImplicitComponentIfPresent(components, DataComponents.COW_VARIANT);
-        this.applyImplicitComponentIfPresent(components, DataComponents.COW_SOUND_VARIANT);
-        super.applyImplicitComponents(components);
+    @Override
+    public void setPos(double x, double y, double z) {
+        this.setPosRaw(x, y, z);
+        this.setHitboxScale(Math.max(1d, this.getPersistentData().getDoubleOr("hamster_scale", 1d)));
     }
 
-    protected <T> boolean applyImplicitComponent(@NonNull DataComponentType<T> type, @NonNull T value) {
-        return super.applyImplicitComponent(type, value);
-    }
+    private void setHitboxScale(double scale){
+        double sMult = 0.6d;
+        this.setBoundingBox(new AABB(this.getX()-scale*sMult*0.5d, this.getY(), this.getZ()-scale*sMult*0.5d, this.getX()+scale*sMult*0.5d, this.getY()+scale*sMult, this.getZ()+scale*sMult*0.5d));
+    }*/
 }

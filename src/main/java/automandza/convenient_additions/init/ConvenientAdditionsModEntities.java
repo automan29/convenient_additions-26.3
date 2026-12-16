@@ -41,8 +41,7 @@ public class ConvenientAdditionsModEntities {
 	public static final ResourceKey<EntityType<?>> HAMSTER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(ConvenientAdditionsMod.MODID, "hamster"));
 
 	public static final Supplier<EntityType<HamsterEntity>> HAMSTER = REGISTRY.register("hamster",
-			() -> EntityType.Builder.of(HamsterEntity::new, MobCategory.CREATURE).sized(1f,1f).noLootTable().build(HAMSTER_KEY));
-
+			() -> EntityType.Builder.of(HamsterEntity::new, MobCategory.CREATURE).sized(0.4f,0.4f).noLootTable().build(HAMSTER_KEY));
 
 
 	@SubscribeEvent

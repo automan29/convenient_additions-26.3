@@ -5,6 +5,7 @@ import automandza.convenient_additions.client.model.animal.HamsterModel;
 import automandza.convenient_additions.client.model.animal.HamsterRenderState;
 import automandza.convenient_additions.entity.HamsterEntity;
 import automandza.convenient_additions.init.ConvAddModCustomResourceLoc;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
@@ -24,6 +25,12 @@ public class HamsterRenderer extends MobRenderer<HamsterEntity, HamsterRenderSta
         return Identifier.fromNamespaceAndPath(ConvenientAdditionsMod.MODID, "textures/entity/hamster_texture.png");
     }
 
+    protected void scale(HamsterRenderState state, PoseStack poseStack) {
+        float hamScale = (float) state.hamsterScale;
+
+        poseStack.scale(hamScale, hamScale, hamScale);
+    }
+
     @Override
     public void extractRenderState(HamsterEntity entity, HamsterRenderState state, float partialTicks){
         super.extractRenderState(entity, state, partialTicks);
@@ -31,5 +38,7 @@ public class HamsterRenderer extends MobRenderer<HamsterEntity, HamsterRenderSta
         state.idleAnimState.copyFrom(entity.idleAnimState);
         state.noseMoveAnimState.copyFrom(entity.noseMoveAnimState);
         state.stretchAnimState.copyFrom(entity.stretchAnimState);
+
+        state.hamsterScale = entity.getHamsterScale(partialTicks);
     }
 }
