@@ -189,6 +189,16 @@ public class KilnTickProcedure {
 			setStack = new ItemStack(Blocks.SMOOTH_STONE).copy();
 		} else if (inputIStk.getItem() == Blocks.BASALT.asItem()){
 			setStack = new ItemStack(Blocks.SMOOTH_BASALT).copy();
+		} else if (inputIStk.getItem() == Blocks.STONE_BRICKS.asItem()){
+			setStack = new ItemStack(Blocks.CRACKED_STONE_BRICKS).copy();
+		} else if (inputIStk.getItem() == Blocks.DEEPSLATE_BRICKS.asItem()){
+			setStack = new ItemStack(Blocks.CRACKED_DEEPSLATE_BRICKS).copy();
+		} else if (inputIStk.getItem() == Blocks.DEEPSLATE_TILES.asItem()){
+			setStack = new ItemStack(Blocks.CRACKED_DEEPSLATE_TILES).copy();
+		} else if (inputIStk.getItem() == Blocks.NETHER_BRICKS.asItem()){
+			setStack = new ItemStack(Blocks.CRACKED_NETHER_BRICKS).copy();
+		} else if (inputIStk.getItem() == Blocks.POLISHED_BLACKSTONE_BRICKS.asItem()){
+			setStack = new ItemStack(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS).copy();
 		} else if (inputIStk.getItem() == Blocks.CLAY.asItem()){
 			setStack = new ItemStack(Blocks.TERRACOTTA).copy();
 			stackCountIncrease = 2;
@@ -246,6 +256,16 @@ public class KilnTickProcedure {
             return outputIStk.getItem() == Blocks.SMOOTH_BASALT.asItem() || outputIStk == ItemStack.EMPTY;
 		} else if (inputIStk.getItem() == Blocks.PACKED_MUD.asItem()){
             return outputIStk.getItem() == Blocks.MUD_BRICKS.asItem() || outputIStk == ItemStack.EMPTY;
+		} else if (inputIStk.getItem() == Blocks.STONE_BRICKS.asItem()){
+			return outputIStk.getItem() == Blocks.CRACKED_STONE_BRICKS.asItem() || outputIStk == ItemStack.EMPTY;
+		} else if (inputIStk.getItem() == Blocks.DEEPSLATE_BRICKS.asItem()){
+			return outputIStk.getItem() == Blocks.CRACKED_DEEPSLATE_BRICKS.asItem() || outputIStk == ItemStack.EMPTY;
+		} else if (inputIStk.getItem() == Blocks.DEEPSLATE_TILES.asItem()){
+			return outputIStk.getItem() == Blocks.CRACKED_DEEPSLATE_TILES.asItem() || outputIStk == ItemStack.EMPTY;
+		} else if (inputIStk.getItem() == Blocks.NETHER_BRICKS.asItem()){
+			return outputIStk.getItem() == Blocks.CRACKED_NETHER_BRICKS.asItem() || outputIStk == ItemStack.EMPTY;
+		} else if (inputIStk.getItem() == Blocks.POLISHED_BLACKSTONE_BRICKS.asItem()){
+			return outputIStk.getItem() == Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.asItem() || outputIStk == ItemStack.EMPTY;
 		}
 		
 		return false;
