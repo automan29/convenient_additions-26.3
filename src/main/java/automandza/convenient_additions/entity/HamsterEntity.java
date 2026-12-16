@@ -1,6 +1,7 @@
 package automandza.convenient_additions.entity;
 
 import automandza.convenient_additions.init.ConvenientAdditionsModEntities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.NonNull;
@@ -129,6 +131,11 @@ public class HamsterEntity extends Animal {
                 itemStack.shrink(1);
                 this.getPersistentData().putDouble("hamster_scale", Math.min(100, hamsterScale + itemFoodValue));
                 this.setHitboxScale(this.getPersistentData().getDoubleOr("hamster_scale", DEFAULT_HAMSTER_SCALE));
+                if (this.getPersistentData().getDoubleOr("hamster_scale", DEFAULT_HAMSTER_SCALE) < 7d) {
+                    this.makeSound(SoundEvents.FOX_EAT);
+                } else {
+                    this.makeSound(SoundEvents.PLAYER_BURP);
+                }
                 return InteractionResult.SUCCESS;
             }
         //}
@@ -187,11 +194,7 @@ public class HamsterEntity extends Animal {
 
     @Override
     protected void playEatingSound() {
-        if (this.getPersistentData().getDoubleOr("hamster_scale", DEFAULT_HAMSTER_SCALE) < 15d) {
-            this.makeSound(SoundEvents.ARMADILLO_EAT);
-        } else {
-            this.makeSound(SoundEvents.PLAYER_BURP);
-        }
+        this.makeSound(SoundEvents.ARMADILLO_EAT);
     }
 
     //endregion
