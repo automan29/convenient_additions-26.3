@@ -45,26 +45,26 @@ public class HamsterModel extends EntityModel<HamsterRenderState> {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition BackLegs = partdefinition.addOrReplaceChild("BackLegs", CubeListBuilder.create().texOffs(0, 0).addBox(3.0F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
-                .texOffs(0, 0).addBox(0.0F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 24.0F, 3.0F));
+        PartDefinition BackLegs = partdefinition.addOrReplaceChild("BackLegs", CubeListBuilder.create().texOffs(0, 0).addBox(3.0F, -1.0F, -2.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 0).addBox(0.0F, -1.0F, -2.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 24.0F, 1.0F));
 
-        PartDefinition Head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(24, 4).addBox(-1.0F, -0.8F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 21.0F, -3.0F));
+        PartDefinition Head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(24, 4).addBox(-1.0F, -0.8F, -2.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 21.0F, -3.0F));
 
-        PartDefinition LeftEar = Head.addOrReplaceChild("LeftEar", CubeListBuilder.create(), PartPose.offset(2.0F, -2.0F, 0.0F));
+        PartDefinition LeftEar = Head.addOrReplaceChild("LeftEar", CubeListBuilder.create(), PartPose.offset(2.0F, -2.0F, -1.0F));
 
         PartDefinition LeftEar_r1 = LeftEar.addOrReplaceChild("LeftEar_r1", CubeListBuilder.create().texOffs(24, 0).addBox(-1.0F, -3.0F, -1.0F, 3.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0006F, 1.1651F, -0.0436F, -0.1309F, -0.0873F));
 
-        PartDefinition RightEar = Head.addOrReplaceChild("RightEar", CubeListBuilder.create(), PartPose.offset(-2.0F, -2.0F, 0.0F));
+        PartDefinition RightEar = Head.addOrReplaceChild("RightEar", CubeListBuilder.create(), PartPose.offset(-2.0F, -2.0F, -1.0F));
 
         PartDefinition RightEar_r1 = RightEar.addOrReplaceChild("RightEar_r1", CubeListBuilder.create().texOffs(24, 0).addBox(-1.0F, -3.0F, -1.0F, 3.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.0F, 0.0F, 1.3F, -0.0436F, 0.1309F, 0.0873F));
 
-        PartDefinition Eyes = Head.addOrReplaceChild("Eyes", CubeListBuilder.create().texOffs(20, 0).addBox(0.4F, -0.9F, -0.2F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(20, 0).addBox(-1.4F, -0.9F, -0.2F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -1.3F, 0.0F));
+        PartDefinition Eyes = Head.addOrReplaceChild("Eyes", CubeListBuilder.create().texOffs(20, 0).addBox(0.4F, -0.9F, -1.2F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(20, 0).addBox(-1.4F, -0.9F, -1.2F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -1.3F, 0.0F));
 
-        PartDefinition FrontLegs = partdefinition.addOrReplaceChild("FrontLegs", CubeListBuilder.create().texOffs(0, 3).addBox(-1.1F, -1.0F, -1.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(0, 3).addBox(-3.5F, -1.0F, -1.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(1.8F, 24.0F, -1.0F));
+        PartDefinition FrontLegs = partdefinition.addOrReplaceChild("FrontLegs", CubeListBuilder.create().texOffs(0, 3).addBox(-1.1F, -1.0F, -2.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 3).addBox(-3.5F, -1.0F, -2.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(1.8F, 24.0F, -1.0F));
 
-        PartDefinition Body = partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-3.4F, -1.7F, -0.8F, 6.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(0.4F, 19.8F, -2.2F));
+        PartDefinition Body = partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-3.4F, -1.7F, -1.8F, 6.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(0.4F, 19.8F, -2.2F));
 
         return LayerDefinition.create(meshdefinition, 32, 32);
     }

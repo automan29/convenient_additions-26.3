@@ -8,6 +8,6 @@
   "spawners": {
     "type": "convenient_additions:hamster",
     "count": 2,
-    "weight": 8
+    "weight": 28
   }
 }

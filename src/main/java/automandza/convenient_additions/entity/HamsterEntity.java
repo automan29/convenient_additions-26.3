@@ -1,10 +1,11 @@
 package automandza.convenient_additions.entity;
 
+//imports
 import automandza.convenient_additions.init.ConvenientAdditionsModEntities;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentGetter;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -24,28 +25,38 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import java.util.function.Consumer;
 
-import java.util.Optional;
-import java.util.function.Predicate;
+
+
+
+
 
 
 public class HamsterEntity extends Animal {
-    public final double DEFAULT_HAMSTER_SCALE = 0.9d;
+    public static final float DEFAULT_HAMSTER_SCALE = 1f;
+    public static final float MAXIMUM_HAMSTER_SCALE = 120f;
 
     public AnimationState idleAnimState = new AnimationState();
     public AnimationState stretchAnimState = new AnimationState();
     public AnimationState noseMoveAnimState = new AnimationState();
+
+    public static final EntityDataAccessor<Float> HAMSTER_SCALE_ACCESSOR = SynchedEntityData.defineId(HamsterEntity.class, EntityDataSerializers.FLOAT);
 
     private int animationTimeout = 0;
     int randomIdleAnimID;
 
     public HamsterEntity(EntityType<? extends HamsterEntity> type, Level level){
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(HAMSTER_SCALE_ACCESSOR, DEFAULT_HAMSTER_SCALE);
     }
 
     // Animate me!
@@ -56,19 +67,19 @@ public class HamsterEntity extends Animal {
                 switch (randomIdleAnimID) {
                     case 1:
                         // nose move
-                        this.animationTimeout = 60 + (int) Math.round(Math.random() * 50);
+                        this.animationTimeout = 60 + (int) Math.round(Math.random() * 70);
                         this.noseMoveAnimState.start(this.tickCount);
                         break;
                     case 2:
                         if (!this.isInWater() && Math.random()*100f <= 40f) {
                             // stretch
-                            this.animationTimeout = 60 + (int) Math.round(Math.random() * 50);
+                            this.animationTimeout = 60 + (int) Math.round(Math.random() * 70);
                             this.stretchAnimState.start(this.tickCount);
                         }
                         break;
                     default:
                         // idle
-                        this.animationTimeout = 45 + (int) Math.round(Math.random() * 50);
+                        this.animationTimeout = 45 + (int) Math.round(Math.random() * 70);
                         this.idleAnimState.start(this.tickCount);
                         break;
                 }
@@ -97,7 +108,8 @@ public class HamsterEntity extends Animal {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 3d));
         goalSelector.addGoal(2, new BreedGoal(this, 1d));
-        goalSelector.addGoal(3, new TemptGoal(this, 1d, stack -> stack.is(Items.WHEAT_SEEDS), false));
+        float hamScale = this.getHamsterScale();
+        goalSelector.addGoal(3, new TemptGoal(this, 1d, stack -> getHamsterFoodValueFromItem(stack) < hamScale*0.03f, false));
         goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.5d));
     }
 
@@ -117,34 +129,38 @@ public class HamsterEntity extends Animal {
     }
 
     public boolean isFood(@Nullable ItemStack iStack){
+        if (iStack == null) return false;
         return iStack.getItem() == Items.WHEAT_SEEDS;
     }
 
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        //if (!player.level().isClientSide()) {
-            ItemStack itemStack = player.getItemInHand(hand);
-            double hamsterScale = this.getPersistentData().getDoubleOr("hamster_scale", DEFAULT_HAMSTER_SCALE);
-            double itemFoodValue = getHamsterFoodValueFromItem(itemStack);
-            if (itemStack.getItem() != Items.WHEAT_SEEDS && !itemStack.isEmpty() && itemFoodValue < hamsterScale * 0.03d) {
-                itemStack.shrink(1);
-                this.getPersistentData().putDouble("hamster_scale", Math.min(100, hamsterScale + itemFoodValue));
-                this.setHitboxScale(this.getPersistentData().getDoubleOr("hamster_scale", DEFAULT_HAMSTER_SCALE));
-                if (this.getPersistentData().getDoubleOr("hamster_scale", DEFAULT_HAMSTER_SCALE) < 7d) {
-                    this.makeSound(SoundEvents.FOX_EAT);
-                } else {
-                    this.makeSound(SoundEvents.PLAYER_BURP);
-                }
-                return InteractionResult.SUCCESS;
+        ItemStack itemStack = player.getItemInHand(hand);
+        float hamsterScale = this.getHamsterScale();
+        float itemFoodValue = getHamsterFoodValueFromItem(itemStack);
+        if (itemStack.getItem() != Items.WHEAT_SEEDS && !itemStack.isEmpty() && itemFoodValue < hamsterScale * 0.03f && hamsterScale < MAXIMUM_HAMSTER_SCALE) {
+            itemStack.shrink(1);
+            hamsterScale = Math.min(MAXIMUM_HAMSTER_SCALE, hamsterScale + itemFoodValue);
+            this.setSyncedHamsterScale(hamsterScale);
+            this.setHitboxScale(hamsterScale);
+            if (hamsterScale < 5f) {
+                this.makeSound(SoundEvents.FOX_EAT);
+            } else {
+                this.makeSound(SoundEvents.PLAYER_BURP);
             }
-        //}
+            return InteractionResult.SUCCESS;
+        }
         return super.mobInteract(player, hand);
     }
 
-    public double getHamsterFoodValueFromItem(ItemStack foodStack){
+    public float getHamsterFoodValueFromItem(ItemStack foodStack){
+        if (foodStack.isEmpty()){
+            return 9999f;
+        }
+
         if (foodStack.is(ItemTags.create(Identifier.parse("minecraft:chicken_food")))){
-            return 0.01d;
+            return 0.01f;
         }
         if (
                 foodStack.is(ItemTags.create(Identifier.parse("minecraft:rabbit_food")))
@@ -154,27 +170,32 @@ public class HamsterEntity extends Animal {
                 || foodStack.is(ItemTags.create(Identifier.parse("minecraft:cow_food")))
                 || foodStack.is(ItemTags.create(Identifier.parse("c:flowers")))
                 || foodStack.is(ItemTags.create(Identifier.parse("minecraft:leaves")))){
-                    return 0.04d;
+                    return 0.04f;
         }
         if(foodStack.is(ItemTags.create(Identifier.parse("c:foods"))) || foodStack.is(ItemTags.create(Identifier.parse("minecraft:eggs"))) || foodStack.getItem() == Items.STICK){
-            return 0.1d;
+            return 0.1f;
         }
-        return 0.4d;
-    }
-
-    public double getHamsterScale(){
-        return this.getPersistentData().getDoubleOr("hamster_scale", DEFAULT_HAMSTER_SCALE);
+        return 0.4f;
     }
 
     @Override
     public void setPos(double x, double y, double z) {
         this.setPosRaw(x, y, z);
-        this.setHitboxScale(this.getPersistentData().getDoubleOr("hamster_scale", DEFAULT_HAMSTER_SCALE));
+        this.setHitboxScale(this.getHamsterScale());
     }
 
-    private void setHitboxScale(double scale){
-        double sMult = 0.4d;
-        this.setBoundingBox(new AABB(this.getX()-scale*sMult*0.5d, this.getY(), this.getZ()-scale*sMult*0.5d, this.getX()+scale*sMult*0.5d, this.getY()+scale*sMult, this.getZ()+scale*sMult*0.5d));
+    private void setHitboxScale(float scale){
+        double sMult = 0.5f;
+        this.setBoundingBox(new AABB(this.getX()-scale*sMult*0.5f, this.getY(), this.getZ()-scale*sMult*0.5f, this.getX()+scale*sMult*0.5f, this.getY()+scale*sMult, this.getZ()+scale*sMult*0.5f));
+    }
+
+
+    public float getHamsterScale(){
+        return this.entityData.get(HAMSTER_SCALE_ACCESSOR);
+    }
+
+    public void setSyncedHamsterScale(float value){
+        this.entityData.set(HAMSTER_SCALE_ACCESSOR, value);
     }
 
 

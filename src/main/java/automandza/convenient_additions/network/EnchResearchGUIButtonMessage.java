@@ -68,7 +68,7 @@ public record EnchResearchGUIButtonMessage(int buttonID, int x, int y, int z) im
 			BlockPos pos = BlockPos.containing(x, y, z);
 			if (entity instanceof ServerPlayer srvPlayer) {
 				ServerLevel svrLevel = (ServerLevel) world;
-				MenuProvider menuProvider = new MenuProvider() {					
+				MenuProvider menuProvider = new MenuProvider() {
 					@Override
 					public Component getDisplayName() {
 						return Component.literal("Scientific Research Table");

@@ -23,7 +23,7 @@ public class ItemEntityOverride {
         if (event.getEntity() instanceof Player player) {
             List<String> despawnWarningItemList = new ArrayList<>();
             for (ItemEntity itemEntDrop : event.getDrops()) {
-                if (noDespawnWhenKilled(itemEntDrop.getItem())) {
+                if (noDespawnWhenKilled(itemEntDrop.getItem()) || itemEntDrop.fireImmune()) {
                     itemEntDrop.setUnlimitedLifetime();
                 } else {
                     despawnWarningItemList.add(itemEntDrop.getItem().getItem().toString());

@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 
 public class HamsterRenderer extends MobRenderer<HamsterEntity, HamsterRenderState, HamsterModel> {
     public HamsterRenderer(EntityRendererProvider.Context context){
-        super(context, new HamsterModel(context.bakeLayer(ConvAddModCustomResourceLoc.HAMSTER)), 0.8f);
+        super(context, new HamsterModel(context.bakeLayer(ConvAddModCustomResourceLoc.HAMSTER)), 0f);
     }
 
     @Override
