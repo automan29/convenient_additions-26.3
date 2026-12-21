@@ -2,7 +2,6 @@ package automandza.convenient_additions.entity;
 
 //imports
 import automandza.convenient_additions.init.ConvenientAdditionsModEntities;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -19,6 +18,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +28,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-import java.util.function.Consumer;
 
 
 
@@ -67,7 +66,7 @@ public class HamsterEntity extends Animal {
                 switch (randomIdleAnimID) {
                     case 1:
                         // nose move
-                        this.animationTimeout = 60 + (int) Math.round(Math.random() * 70);
+                        this.animationTimeout = 45 + (int) Math.round(Math.random() * 70);
                         this.noseMoveAnimState.start(this.tickCount);
                         break;
                     case 2:
@@ -79,7 +78,7 @@ public class HamsterEntity extends Animal {
                         break;
                     default:
                         // idle
-                        this.animationTimeout = 45 + (int) Math.round(Math.random() * 70);
+                        this.animationTimeout = 60 + (int) Math.round(Math.random() * 70);
                         this.idleAnimState.start(this.tickCount);
                         break;
                 }
@@ -100,6 +99,10 @@ public class HamsterEntity extends Animal {
         if(this.level().isClientSide()){
             this.setupAnimationStates();
         }
+
+        if (this.level() instanceof ServerLevel svrLvl && this.getTarget() != null) {
+            this.doHurtTarget(svrLvl, this.getTarget());
+        }
     }
 
     @Override
@@ -108,15 +111,32 @@ public class HamsterEntity extends Animal {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 3d));
         goalSelector.addGoal(2, new BreedGoal(this, 1d));
-        float hamScale = this.getHamsterScale();
-        goalSelector.addGoal(3, new TemptGoal(this, 1d, stack -> getHamsterFoodValueFromItem(stack) < hamScale*0.03f, false));
-        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.5d));
+        goalSelector.addGoal(3, new TemptGoal(this, 1d, stack -> getHamsterFoodValueFromItem(stack) < this.getHamsterScale()*0.03f, false));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal(this, Mob.class, 5, true, true, (target, var1) -> target instanceof Mob && !(target instanceof HamsterEntity) && this.getHamsterScale() > 35f));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.5d));
     }
 
     public static AttributeSupplier.Builder createAttributes(){
         return Animal.createAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, 5d)
                 .add(Attributes.MOVEMENT_SPEED, 0.2d);
+    }
+
+    public boolean canAttack(@NonNull LivingEntity target) {
+        return !(target instanceof HamsterEntity) && target instanceof Mob;
+    }
+
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
+        boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), 9999);
+        if (hurt) {
+            float hamsterScale = Math.min(MAXIMUM_HAMSTER_SCALE, this.getHamsterScale() + 2f);
+            this.setSyncedHamsterScale(hamsterScale);
+            if (!this.level().isClientSide()){
+                this.getPersistentData().putFloat("hamster_scale", hamsterScale);
+            }
+            this.playSound(SoundEvents.PLAYER_BURP, 2.5f, 0.7f);
+        }
+        return hurt;
     }
 
     public SpawnGroupData finalizeSpawn(@NonNull ServerLevelAccessor level, @NonNull DifficultyInstance difficulty, @NonNull EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData) {
@@ -143,11 +163,14 @@ public class HamsterEntity extends Animal {
             itemStack.shrink(1);
             hamsterScale = Math.min(MAXIMUM_HAMSTER_SCALE, hamsterScale + itemFoodValue);
             this.setSyncedHamsterScale(hamsterScale);
+            if (!this.level().isClientSide()){
+                this.getPersistentData().putFloat("hamster_scale", hamsterScale);
+            }
             this.setHitboxScale(hamsterScale);
             if (hamsterScale < 5f) {
-                this.makeSound(SoundEvents.FOX_EAT);
+                this.playSound(SoundEvents.FOX_EAT, 0.7f, 1.4f-(hamsterScale*0.09f));
             } else {
-                this.makeSound(SoundEvents.PLAYER_BURP);
+                this.playSound(SoundEvents.PLAYER_BURP, Math.min(3f, 0.7f+(hamsterScale*0.01f)),1f);
             }
             return InteractionResult.SUCCESS;
         }
@@ -185,13 +208,19 @@ public class HamsterEntity extends Animal {
     }
 
     private void setHitboxScale(float scale){
-        double sMult = 0.5f;
+        double sMult = 0.45f;
         this.setBoundingBox(new AABB(this.getX()-scale*sMult*0.5f, this.getY(), this.getZ()-scale*sMult*0.5f, this.getX()+scale*sMult*0.5f, this.getY()+scale*sMult, this.getZ()+scale*sMult*0.5f));
     }
 
 
     public float getHamsterScale(){
-        return this.entityData.get(HAMSTER_SCALE_ACCESSOR);
+        float hamsterScale = this.entityData.get(HAMSTER_SCALE_ACCESSOR);
+        if (!this.level().isClientSide()){
+            if (this.getPersistentData().getFloatOr("hamster_scale", DEFAULT_HAMSTER_SCALE) > hamsterScale){
+                this.setSyncedHamsterScale(this.getPersistentData().getFloatOr("hamster_scale", DEFAULT_HAMSTER_SCALE));
+            }
+        }
+        return hamsterScale;
     }
 
     public void setSyncedHamsterScale(float value){

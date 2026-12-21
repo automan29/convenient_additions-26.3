@@ -65,6 +65,7 @@ public record EnchResearchGUIButtonMessage(int buttonID, int x, int y, int z) im
 		
 		// menu within a menu (scary)
 		if (buttonID == 1){
+			EnchResearchTickProcedure.pressViewUnlocksButton(world, x, y, z, entity);
 			BlockPos pos = BlockPos.containing(x, y, z);
 			if (entity instanceof ServerPlayer srvPlayer) {
 				ServerLevel svrLevel = (ServerLevel) world;

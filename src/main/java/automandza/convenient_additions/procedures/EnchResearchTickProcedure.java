@@ -18,8 +18,10 @@ import net.minecraft.core.BlockPos;
 import automandza.convenient_additions.init.ConvenientAdditionsModMenus;
 import automandza.convenient_additions.init.ConvenientAdditionsModGameRules;
 
+import java.lang.reflect.Array;
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Objects;
 
 import net.minecraft.server.level.ServerLevel;
 
@@ -86,33 +88,7 @@ public class EnchResearchTickProcedure{
 			ItemStack inputIStack = menu1.getSlots().get(0).getItem();
 
 
-			//region Stardust Advancement Check
-			if (world instanceof ServerLevel svrLvl && plyr instanceof ServerPlayer svrPlayer){
-				MinecraftServer mcServer = svrLvl.getServer();
-				if (AdvancementChecker.playerHasAdvancementFromMCServer(svrPlayer, mcServer,"convenient_extras:embers/stardust")) {
-					if (foundUnlockedEnchList[0].equals("hard luck")) {
-						foundUnlockedEnchList[0] = "Enchantment Cappy:2";
-						unlocksOutputList = new ArrayList<>(Arrays.asList(foundUnlockedEnchList));
-					} else {
-						int i = 0;
-						for (String currUnlockedEnchData : foundUnlockedEnchList) {
-							String currUnlockedEnchName = currUnlockedEnchData.substring(0, currUnlockedEnchData.indexOf(":"));
-
-							if (currUnlockedEnchName.equals("Enchantment Cappy")) {
-								// upgrade cappy enchantment
-								// each entry structure - "Enchantment <name>:<level>,"
-								unlocksOutputList.set(i, "Enchantment Cappy:2");
-							}
-
-							i++;
-						}
-					}
-				}
-			}
-			//endregion
-
-
-			if (inputIStack != ItemStack.EMPTY && plyr.experienceLevel >= getExpCost(world, resTablePos)){
+			if (inputIStack != ItemStack.EMPTY && (plyr.experienceLevel >= getExpCost(world, resTablePos) || plyr.isCreative())){
 				String fullComponentString = ""+inputIStack.getComponents();
 				if (fullComponentString.contains("minecraft:enchantment /")) {
 					// Check for cheaters
@@ -176,21 +152,9 @@ public class EnchResearchTickProcedure{
 			}
 			enchUnlocksOutputStr = enchUnlocksOutputStrBuilder.toString();
 
-			// Converts unlocksOutputList to string
-			if (!foundUnlockedEnchList[0].equals("hard luck")){
-				StringBuilder str = new StringBuilder();
-				// Traversing the unlocked output ArrayList
-				for (String eachstring : unlocksOutputList) {
-					// Each element in ArrayList is appended
-					// followed by comma
-					str.append(eachstring).append(",");
-				}
-				// StringBuilder buffer to String conversion
-				String commaSeparatedList = str.toString();
-				// Condition check to remove the last comma
-				if (!commaSeparatedList.isEmpty()){
-					enchUnlocksOutputStr = commaSeparatedList.substring(0, commaSeparatedList.length() - 1);
-				}
+
+			if (!foundUnlockedEnchList[0].equals("hard luck")) {
+				enchUnlocksOutputStr = convertArrayListToStringWithCommas(unlocksOutputList);
 			}
 
 
@@ -215,6 +179,102 @@ public class EnchResearchTickProcedure{
 			}
 		}
 	}
+
+
+
+	public static void pressViewUnlocksButton(LevelAccessor lvlAcc, double x, double y, double z, Entity entity){
+		//region Stardust Advancement Check
+		if (lvlAcc instanceof ServerLevel svrLvl && entity instanceof ServerPlayer svrPlayer){
+			String[] foundUnlockedEnchArrList = ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrLvl, svrPlayer, "unlockedEnchantList").split(",");
+			ArrayList<String> updateUnlockedLList = new ArrayList<>(Arrays.asList(foundUnlockedEnchArrList));
+
+			if (!foundUnlockedEnchArrList[0].equals("hard luck")) {
+				int j = 0;
+				ArrayList<Integer> idToRemove = new ArrayList<>();
+				boolean origCappyFound = false;
+				for (String currUnlockedEnchData : updateUnlockedLList) {
+					String currUnlockedEnchName = currUnlockedEnchData.substring(0, currUnlockedEnchData.indexOf(":"));
+
+					if (currUnlockedEnchName.equals("Enchantment Cappy")) {
+						// upgrade cappy enchantment
+						// each entry structure - "Enchantment <name>:<level>,"
+						if (origCappyFound) {
+							idToRemove.add(j);
+						} else {
+							origCappyFound = true;
+						}
+					}
+
+					j++;
+				}
+
+				if (!idToRemove.isEmpty()) {
+					int l = 0;
+					for (int k : idToRemove) {
+						k -= l;
+						updateUnlockedLList.remove(k);
+						l++;
+					}
+					String unlkSendToServer = convertArrayListToStringWithCommas(updateUnlockedLList);
+					ConvAddPlayerSavedData.setPlayerDataOnWorldFile(svrLvl, svrPlayer, "unlockedEnchantList", unlkSendToServer);
+					return;
+				}
+			}
+
+			MinecraftServer mcServer = svrLvl.getServer();
+			if ( !(updateUnlockedLList.contains("Enchantment Cappy:2")) &&
+					(AdvancementChecker.playerHasAdvancementFromMCServer(svrPlayer, mcServer,"convenient_extras:embers/stardust")
+					|| AdvancementChecker.playerHasAdvancementFromMCServer(svrPlayer, mcServer,"convenient_extras:stardust"))) {
+				if (updateUnlockedLList.get(0).equals("hard luck")) {
+					// somehow I guess it is a possibility
+					ConvAddPlayerSavedData.setPlayerDataOnWorldFile(svrLvl, svrPlayer, "unlockedEnchantList", "Enchantment Cappy:2");
+				} else {
+					int i = 0;
+					boolean cappyFound = false;
+					for (String currUnlockedEnchData : updateUnlockedLList) {
+						String currUnlockedEnchName = currUnlockedEnchData.substring(0, currUnlockedEnchData.indexOf(":"));
+
+						if (currUnlockedEnchName.equals("Enchantment Cappy")) {
+							// upgrade cappy enchantment
+							// each entry structure - "Enchantment <name>:<level>,"
+							if (!cappyFound){
+								updateUnlockedLList.set(i, "Enchantment Cappy:2");
+								cappyFound = true;
+							}
+						}
+
+						i++;
+					}
+					if (cappyFound){
+						String unlkSendToServer = convertArrayListToStringWithCommas(updateUnlockedLList);
+						ConvAddPlayerSavedData.setPlayerDataOnWorldFile(svrLvl, svrPlayer, "unlockedEnchantList", unlkSendToServer);
+					}
+				}
+			}
+		}
+		//endregion
+	}
+
+
+	public static String convertArrayListToStringWithCommas(ArrayList<String> arrList) {
+		// Converts ArrayList to string
+		StringBuilder str = new StringBuilder();
+		// Traversing the unlocked output ArrayList
+		for (String eachstring : arrList) {
+			// Each element in ArrayList is appended
+			// followed by comma
+			str.append(eachstring).append(",");
+		}
+		// StringBuilder buffer to String conversion
+		String commaSeparatedList = str.toString();
+		// Condition check to remove the last comma
+		if (!commaSeparatedList.isEmpty()) {
+			return commaSeparatedList.substring(0, commaSeparatedList.length() - 1);
+		}
+
+		return "hard luck";
+	}
+
 
 
 	// takes both full item enchantments and unlocked enchantments lists as strings

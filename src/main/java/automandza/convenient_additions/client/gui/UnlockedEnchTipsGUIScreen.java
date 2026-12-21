@@ -63,11 +63,14 @@ public class UnlockedEnchTipsGUIScreen extends AbstractContainerScreen<UnlockedE
 		this.imageHeight = 166;
 		this.scrollPosition = 0;
 
-		this.maxScrollPosition = scrollBoxDims[2]-scrollBoxDims[0];
+		// max scroll pos calc
+		int scrollBoxHeight = scrollBoxDims[2]-scrollBoxDims[0];
+		this.maxScrollPosition = (int) (scrollBoxHeight*0.25f);
 		String[] storedUnlockedEnchants = listOfUnlockedEnc.split(",");
 		for (int i = 0; i < storedUnlockedEnchants.length; i++){
-			if (i*lineSeparation - lineSeparation*5 > maxScrollPosition){
-				maxScrollPosition = i*lineSeparation - lineSeparation*5;
+			int tempScrCalc = (i*lineSeparation - lineSeparation*5)-((int) (scrollBoxHeight*0.75f));
+			if (tempScrCalc > maxScrollPosition){
+				maxScrollPosition = tempScrCalc;
 			}
 		}
 	}

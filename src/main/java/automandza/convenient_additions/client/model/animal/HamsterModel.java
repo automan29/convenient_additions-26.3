@@ -46,7 +46,7 @@ public class HamsterModel extends EntityModel<HamsterRenderState> {
         PartDefinition partdefinition = meshdefinition.getRoot();
 
         PartDefinition BackLegs = partdefinition.addOrReplaceChild("BackLegs", CubeListBuilder.create().texOffs(0, 0).addBox(3.0F, -1.0F, -2.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
-                .texOffs(0, 0).addBox(0.0F, -1.0F, -2.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 24.0F, 1.0F));
+                .texOffs(0, 0).addBox(0.0F, -1.0F, -2.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 24.0F, 2.0F));
 
         PartDefinition Head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(24, 4).addBox(-1.0F, -0.8F, -2.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 21.0F, -3.0F));
 
