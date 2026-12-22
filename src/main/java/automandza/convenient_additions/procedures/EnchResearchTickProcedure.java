@@ -66,10 +66,9 @@ public class EnchResearchTickProcedure{
 			
 			// Send updates to player and block
 			plyr.containerMenu.broadcastChanges();
-			if (world instanceof Level _level){
-				_level.sendBlockUpdated(resTablePos, resTableState, resTableState, 3);
-			}
-		}
+            Level level = (Level) world;
+            level.sendBlockUpdated(resTablePos, resTableState, resTableState, 3); // no idea what i=3 means
+        }
 	}
 
 	public static void pressTestButton(LevelAccessor world, double x, double y, double z, Entity entity){
@@ -79,15 +78,15 @@ public class EnchResearchTickProcedure{
 		
 		if (entity instanceof Player plyr && plyr.containerMenu instanceof ConvenientAdditionsModMenus.MenuAccessor menu1 && initTestBool(world, entity, resTableEntity)){
 			ServerLevel svrLevel = (ServerLevel) world;
-			// Get existing ench list from player and item input
+			// Get existing ench list from player and item input (apparently several times)
 			String[] foundUnlockedEnchList = ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrLevel, plyr, "unlockedEnchantList").split(",");
 			String enchUnlocksOutputStr;
 			StringBuilder enchUnlocksOutputStrBuilder = new StringBuilder(ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrLevel, plyr, "unlockedEnchantList"));
-
 			ArrayList<String> unlocksOutputList = new ArrayList<>(Arrays.asList(foundUnlockedEnchList));
 			ItemStack inputIStack = menu1.getSlots().get(0).getItem();
 
 
+			// check item stack is valid and player has enough xp or creative mode
 			if (inputIStack != ItemStack.EMPTY && (plyr.experienceLevel >= getExpCost(world, resTablePos) || plyr.isCreative())){
 				String fullComponentString = ""+inputIStack.getComponents();
 				if (fullComponentString.contains("minecraft:enchantment /")) {
@@ -98,10 +97,10 @@ public class EnchResearchTickProcedure{
 							return;
 						}
 					}
-					// Extract enchantment details from long string
+
+					// Extract enchantment details from component string on item
 					String tempCompString = fullComponentString.substring(fullComponentString.indexOf("minecraft:enchantment /"));
 					String enchantsString = tempCompString.substring(24,tempCompString.indexOf("}}"));
-
 					String[] itemEnchList = enchantsString.split(",");
 
 					// for each enchantment on inserted item
@@ -174,10 +173,9 @@ public class EnchResearchTickProcedure{
 
 			// Send updates to player and block
 			plyr.containerMenu.broadcastChanges();
-			if (world instanceof Level _level){
-				_level.sendBlockUpdated(resTablePos, resTableState, resTableState, 3);
-			}
-		}
+            Level level = (Level) world;
+			level.sendBlockUpdated(resTablePos, resTableState, resTableState, 3);
+        }
 	}
 
 
@@ -217,7 +215,9 @@ public class EnchResearchTickProcedure{
 					}
 					String unlkSendToServer = convertArrayListToStringWithCommas(updateUnlockedLList);
 					ConvAddPlayerSavedData.setPlayerDataOnWorldFile(svrLvl, svrPlayer, "unlockedEnchantList", unlkSendToServer);
-					return;
+
+					foundUnlockedEnchArrList = ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrLvl, svrPlayer, "unlockedEnchantList").split(",");
+					updateUnlockedLList = new ArrayList<>(Arrays.asList(foundUnlockedEnchArrList));
 				}
 			}
 
@@ -291,20 +291,22 @@ public class EnchResearchTickProcedure{
 		
 		for (String itemJumbledData : itemJumbledList){
 			// for item input
-			String itemEnchantName = itemJumbledData.substring(itemJumbledData.indexOf("Enchantment "), itemJumbledData.length()-4);
-			int itemEnchantLvl = Integer.parseInt(itemJumbledData.substring(itemJumbledData.length()-1));
+			String itemEnchantName = itemJumbledData.substring(itemJumbledData.indexOf("Enchantment "), itemJumbledData.length()-4); 	// get name
+			int itemEnchantLvl = Integer.parseInt(itemJumbledData.substring(itemJumbledData.length()-1));						// get level
 
 			if (plrUnlockedList.equals("hard luck")){
 				// unlocked is empty
 				if (getUnlockedValueOfEnchLvl(world, 0d, itemEnchantLvl) > 1){
-					outputExpVal += (int) Math.ceil(getUnlockedValueOfEnchLvl(world, 0d, itemEnchantLvl)*expMult);
+					outputExpVal += (int) Math.ceil(getUnlockedValueOfEnchLvl(world, 0d, itemEnchantLvl)*expMult);			// increase xp cost
 				}
 			} else {
 				// unlocked not empty
 				boolean itemEnchIsUnlocked = false;
+				boolean hasEnchsToUnlock = false;
 				for (String unlockedEnchData : unlockedEnchList){
-					String unlkdEnchName = unlockedEnchData.substring(0, unlockedEnchData.indexOf(":"));
-					double unlkdEnchVal = Double.parseDouble(unlockedEnchData.substring(unlockedEnchData.indexOf(":")+1));
+					// for unlocked enhancements
+					String unlkdEnchName = unlockedEnchData.substring(0, unlockedEnchData.indexOf(":"));								// get unlocked name
+					double unlkdEnchVal = Double.parseDouble(unlockedEnchData.substring(unlockedEnchData.indexOf(":")+1));	// get unlocked research value
 
 					if (unlkdEnchName.equals(itemEnchantName)){
 						// discount XP cost if already at maximum level or disallow
@@ -312,6 +314,7 @@ public class EnchResearchTickProcedure{
 							outputExpVal--;
 						} else if (getUnlockedValueOfEnchLvl(world, unlkdEnchVal, itemEnchantLvl) > 1){
 							outputExpVal += (int) Math.ceil((getUnlockedValueOfEnchLvl(world, unlkdEnchVal, itemEnchantLvl)-unlkdEnchVal)*expMult);
+							hasEnchsToUnlock = true;
 						}
 						itemEnchIsUnlocked = true;
 					}
@@ -319,11 +322,15 @@ public class EnchResearchTickProcedure{
 				if (!itemEnchIsUnlocked && getUnlockedValueOfEnchLvl(world, 0d, itemEnchantLvl) > 1){
 					outputExpVal += (int) Math.ceil(getUnlockedValueOfEnchLvl(world, 0d, itemEnchantLvl)*expMult);
 				}
+				if (hasEnchsToUnlock && outputExpVal < 0){
+					outputExpVal = 0;
+				}
 			}
 		}
 
 		return outputExpVal;
 	}
+
 
 	// for converting the level stated on an enchantment to its research value
 	public static double getUnlockedValueOfEnchLvl(LevelAccessor world, double existingVal, int enchLvlInt){
@@ -360,6 +367,7 @@ public class EnchResearchTickProcedure{
 		
 		return existingVal + goldenRatioBankBill;
 	}
+
 
 	// returns the max level of the enchantment string input
 	public static int convertEnchantmentStrToMaxLvl(String inputEnchant){
