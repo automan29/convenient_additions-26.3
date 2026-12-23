@@ -1,5 +1,6 @@
 package automandza.convenient_additions.world.inventory;
 
+import automandza.convenient_additions.block.EnchScienceResearchTableBlock;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -46,6 +47,8 @@ public class EnchWMatsGUIMenu extends AbstractContainerMenu implements Convenien
 	public final Level world;
 	public final Player entity;
 	public int x, y, z;
+	public static final int slotCount = 3;
+
 	private ContainerLevelAccess access = ContainerLevelAccess.NULL;
 	private Container internal;
 	private final Map<Integer, Slot> customSlots = new HashMap<>();
@@ -58,7 +61,7 @@ public class EnchWMatsGUIMenu extends AbstractContainerMenu implements Convenien
 		super(ConvenientAdditionsModMenus.ENCH_W_MATS_GUI.get(), id);
 		this.entity = inv.player;
 		this.world = inv.player.level();
-		this.internal = new SimpleContainer(4);
+		this.internal = new SimpleContainer(slotCount);
 		BlockPos pos = null;
 		if (extraData != null) {
 			pos = extraData.readBlockPos();
@@ -90,27 +93,22 @@ public class EnchWMatsGUIMenu extends AbstractContainerMenu implements Convenien
 
 		this.customSlots.put(0, this.addSlot(new Slot(internal, 0, 24, 27) {
 			private final int slot = 0;
-			private int x = EnchWMatsGUIMenu.this.x;
-			private int y = EnchWMatsGUIMenu.this.y;
 		}));
 
 		this.customSlots.put(1, this.addSlot(new Slot(internal, 1, 24, 55) {
 			private final int slot = 1;
-			private int x = EnchWMatsGUIMenu.this.x;
-			private int y = EnchWMatsGUIMenu.this.y;
 
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return Items.LAPIS_LAZULI == stack.getItem();
+				return stack.getItem() == Items.LAPIS_LAZULI || stack.getItem() == Items.AMETHYST_SHARD;
 			}
 		}));
 
 		this.customSlots.put(2, this.addSlot(new Slot(internal, 2, 72, 27) {
 			private final int slot = 2;
-			private int x = EnchWMatsGUIMenu.this.x;
-			private int y = EnchWMatsGUIMenu.this.y;
 		}));
 
+		/*
 		this.customSlots.put(3, this.addSlot(new Slot(internal, 3, 149, 27) {
 			private final int slot = 3;
 			private int x = EnchWMatsGUIMenu.this.x;
@@ -127,12 +125,19 @@ public class EnchWMatsGUIMenu extends AbstractContainerMenu implements Convenien
 				return false;
 			}
 		}));
+		*/
 
-		for (int si = 0; si < 3; ++si)
-			for (int sj = 0; sj < 9; ++sj)
-				this.addSlot(new Slot(inv, sj + (si + 1) * 9, 9 + 8 + sj * 18, 7 + 84 + si * 18));
-		for (int si = 0; si < 9; ++si)
-			this.addSlot(new Slot(inv, si, 9 + 8 + si * 18, 7 + 142));
+
+		// player inventory innit
+		for (int slotY = 0; slotY < 3; ++slotY) {
+			for (int slotX = 0; slotX < 9; ++slotX) {
+				this.addSlot(new Slot(inv, slotX + (slotY + 1) * 9, 9 + 8 + slotX * 18, 7 + 84 + slotY * 18));
+			}
+		}
+		// hotbar
+		for (int slotX = 0; slotX < 9; ++slotX) {
+			this.addSlot(new Slot(inv, slotX, 9 + 8 + slotX * 18, 7 + 142));
+		}
 	}
 
 	@Override
@@ -150,88 +155,100 @@ public class EnchWMatsGUIMenu extends AbstractContainerMenu implements Convenien
 
 	@Override
 	public ItemStack quickMoveStack(Player playerIn, int index) {
-		ItemStack itemstack = ItemStack.EMPTY;
+		ItemStack iStackClone = ItemStack.EMPTY;
 		Slot slot = (Slot) this.slots.get(index);
 		if (slot.hasItem()) {
-			ItemStack itemstack1 = slot.getItem();
-			itemstack = itemstack1.copy();
-			if (index < 4) {
-				if (!this.moveItemStackTo(itemstack1, 4, this.slots.size(), true))
+			ItemStack itemStack = slot.getItem();
+			iStackClone = itemStack.copy();
+
+			if (index < slotCount) {
+				// within machine slots
+				if (!this.moveItemStackTo(itemStack, slotCount, this.slots.size(), true)) {
 					return ItemStack.EMPTY;
-				slot.onQuickCraft(itemstack1, itemstack);
-			} else if (!this.moveItemStackTo(itemstack1, 0, 4, false)) {
-				if (index < 4 + 27) {
-					if (!this.moveItemStackTo(itemstack1, 4 + 27, this.slots.size(), true))
+				}
+				slot.onQuickCraft(itemStack, iStackClone);
+
+			} else if ((itemStack.getItem() == Items.AMETHYST_SHARD || iStackClone.getItem() == Items.LAPIS_LAZULI) && this.moveItemStackTo(itemStack, 1, slotCount, false)){ // if lapis or amethest tries moving to fuel slot
+				return ItemStack.EMPTY;
+			} else if (itemStack.getCount() > 1 && this.moveItemStackTo(itemStack, 2, slotCount, false)){ // if more than 1 item, probably material so tries moving to material slot
+				return ItemStack.EMPTY;
+			} else if (!this.moveItemStackTo(itemStack, 0, slotCount, false)) { // tries to move to first slot
+				// could not move to first slot
+				if (index < slotCount + 27) {
+					if (!this.moveItemStackTo(itemStack, slotCount + 27, this.slots.size(), true)) {
 						return ItemStack.EMPTY;
+					}
 				} else {
-					if (!this.moveItemStackTo(itemstack1, 4, 4 + 27, false))
+					if (!this.moveItemStackTo(itemStack, slotCount, slotCount + 27, false)) {
 						return ItemStack.EMPTY;
+					}
 				}
 				return ItemStack.EMPTY;
 			}
-			if (itemstack1.isEmpty()) {
+			if (itemStack.isEmpty()) {
 				slot.setByPlayer(ItemStack.EMPTY);
 			} else {
 				slot.setChanged();
 			}
-			if (itemstack1.getCount() == itemstack.getCount()) {
+			if (itemStack.getCount() == iStackClone.getCount()) {
 				return ItemStack.EMPTY;
 			}
-			slot.onTake(playerIn, itemstack1);
+			slot.onTake(playerIn, itemStack);
 		}
-		return itemstack;
+		return iStackClone;
 	}
 
+
 	@Override
-	protected boolean moveItemStackTo(ItemStack p_38904_, int p_38905_, int p_38906_, boolean p_38907_) {
+	protected boolean moveItemStackTo(ItemStack iStack, int slotPos, int maxSlotPos, boolean movingFromMachine) {
 		boolean flag = false;
-		int i = p_38905_;
-		if (p_38907_) {
-			i = p_38906_ - 1;
+		int i = slotPos;
+		if (movingFromMachine) {
+			i = maxSlotPos - 1;
 		}
-		if (p_38904_.isStackable()) {
-			while (!p_38904_.isEmpty() && (p_38907_ ? i >= p_38905_ : i < p_38906_)) {
+		if (iStack.isStackable()) {
+			while (!iStack.isEmpty() && (movingFromMachine ? i >= slotPos : i < maxSlotPos)) {
 				Slot slot = this.slots.get(i);
 				ItemStack itemstack = slot.getItem();
-				if (slot.mayPlace(itemstack) && !itemstack.isEmpty() && ItemStack.isSameItemSameComponents(p_38904_, itemstack)) {
-					int j = itemstack.getCount() + p_38904_.getCount();
+				if (slot.mayPlace(itemstack) && !itemstack.isEmpty() && ItemStack.isSameItemSameComponents(iStack, itemstack)) {
+					int j = itemstack.getCount() + iStack.getCount();
 					int k = slot.getMaxStackSize(itemstack);
 					if (j <= k) {
-						p_38904_.setCount(0);
+						iStack.setCount(0);
 						itemstack.setCount(j);
 						slot.set(itemstack);
 						flag = true;
 					} else if (itemstack.getCount() < k) {
-						p_38904_.shrink(k - itemstack.getCount());
+						iStack.shrink(k - itemstack.getCount());
 						itemstack.setCount(k);
 						slot.set(itemstack);
 						flag = true;
 					}
 				}
-				if (p_38907_) {
+				if (movingFromMachine) {
 					i--;
 				} else {
 					i++;
 				}
 			}
 		}
-		if (!p_38904_.isEmpty()) {
-			if (p_38907_) {
-				i = p_38906_ - 1;
+		if (!iStack.isEmpty()) {
+			if (movingFromMachine) {
+				i = maxSlotPos - 1;
 			} else {
-				i = p_38905_;
+				i = slotPos;
 			}
-			while (p_38907_ ? i >= p_38905_ : i < p_38906_) {
+			while (movingFromMachine ? i >= slotPos : i < maxSlotPos) {
 				Slot slot1 = this.slots.get(i);
 				ItemStack itemstack1 = slot1.getItem();
-				if (itemstack1.isEmpty() && slot1.mayPlace(p_38904_)) {
-					int l = slot1.getMaxStackSize(p_38904_);
-					slot1.setByPlayer(p_38904_.split(Math.min(p_38904_.getCount(), l)));
+				if (itemstack1.isEmpty() && slot1.mayPlace(iStack)) {
+					int l = slot1.getMaxStackSize(iStack);
+					slot1.setByPlayer(iStack.split(Math.min(iStack.getCount(), l)));
 					slot1.setChanged();
 					flag = true;
 					break;
 				}
-				if (p_38907_) {
+				if (movingFromMachine) {
 					i--;
 				} else {
 					i++;
@@ -244,7 +261,6 @@ public class EnchWMatsGUIMenu extends AbstractContainerMenu implements Convenien
 	@Override
 	public void removed(Player playerIn) {
 		super.removed(playerIn);
-		playerIn.containerMenu.getSlot(3).set(ItemStack.EMPTY);
 		if (!bound && playerIn instanceof ServerPlayer serverPlayer) {
 			if (!serverPlayer.isAlive() || serverPlayer.hasDisconnected()) {
 				for (int j = 0; j < internal.getContainerSize(); ++j) {

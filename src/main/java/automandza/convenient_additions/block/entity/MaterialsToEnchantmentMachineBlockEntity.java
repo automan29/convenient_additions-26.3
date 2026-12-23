@@ -21,6 +21,8 @@ import net.minecraft.core.BlockPos;
 
 import javax.annotation.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.IntStream;
 
 import io.netty.buffer.Unpooled;
@@ -47,8 +49,9 @@ public class MaterialsToEnchantmentMachineBlockEntity extends RandomizableContai
 	@Override
 	public void saveAdditional(ValueOutput valueOutput) {
 		super.saveAdditional(valueOutput);
-		if (!this.trySaveLootTable(valueOutput))
+		if (!this.trySaveLootTable(valueOutput)) {
 			ContainerHelper.saveAllItems(valueOutput, this.stacks);
+		}
 	}
 
 	@Override
@@ -68,9 +71,11 @@ public class MaterialsToEnchantmentMachineBlockEntity extends RandomizableContai
 
 	@Override
 	public boolean isEmpty() {
-		for (ItemStack itemstack : this.stacks)
-			if (!itemstack.isEmpty())
+		for (ItemStack itemstack : this.stacks) {
+			if (!itemstack.isEmpty()) {
 				return false;
+			}
+		}
 		return true;
 	}
 

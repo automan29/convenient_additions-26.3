@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.core.SectionPos;
 
-import automandza.convenient_additions.procedures.EnchWMatsTakeOutputProcedure;
+import automandza.convenient_additions.procedures.EnchWMatsDoOutputProcedure;
 import automandza.convenient_additions.ConvenientAdditionsMod;
 
 @EventBusSubscriber
@@ -45,15 +45,17 @@ public record EnchWMatsGUISlotMessage(int slotID, int x, int y, int z, int chang
 	}
 
 	public static void handleSlotAction(Player entity, int slot, int changeType, int meta, int x, int y, int z) {
-		Level world = entity.level();
+		/*Level world = entity.level();
 		// security measure to prevent arbitrary chunk generation
-		if (!world.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z)))
+		if (!world.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))){
 			return;
+		}
+
 		if (slot == 3 && changeType == 1) {
 			int amount = meta;
 
-			EnchWMatsTakeOutputProcedure.execute(world, x, y, z, entity);
-		}
+			EnchWMatsDoOutputProcedure.execute(world, x, y, z, entity);
+		}*/
 	}
 
 	@SubscribeEvent

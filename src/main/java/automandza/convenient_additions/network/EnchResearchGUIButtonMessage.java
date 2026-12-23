@@ -1,5 +1,6 @@
 package automandza.convenient_additions.network;
 
+import automandza.convenient_additions.procedures.EnchWMatsOpenTickProcedure;
 import automandza.convenient_additions.world.ConvAddPlayerSavedData;
 import automandza.convenient_additions.world.inventory.EnchResearchGUIMenu;
 import net.minecraft.server.level.ServerLevel;
@@ -55,10 +56,13 @@ public record EnchResearchGUIButtonMessage(int buttonID, int x, int y, int z) im
 
 	public static void handleButtonAction(Player entity, int buttonID, int x, int y, int z) {
 		Level world = entity.level();
+		BlockPos pos = BlockPos.containing(x, y, z);
 		// security measure to prevent arbitrary chunk generation
 		if (!world.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))){
 			return;
 		}
+
+		// test button
 		if (buttonID == 0) {
 			EnchResearchTickProcedure.pressTestButton(world, x, y, z, entity);
 		}
@@ -66,7 +70,6 @@ public record EnchResearchGUIButtonMessage(int buttonID, int x, int y, int z) im
 		// menu within a menu (scary)
 		if (buttonID == 1){
 			EnchResearchTickProcedure.pressViewUnlocksButton(world, x, y, z, entity);
-			BlockPos pos = BlockPos.containing(x, y, z);
 			if (entity instanceof ServerPlayer srvPlayer) {
 				ServerLevel svrLevel = (ServerLevel) world;
 				MenuProvider menuProvider = new MenuProvider() {
@@ -90,7 +93,6 @@ public record EnchResearchGUIButtonMessage(int buttonID, int x, int y, int z) im
 
 		// go back to this menu (more scary)
 		if (buttonID == 2){
-			BlockPos pos = BlockPos.containing(x, y, z);
 			if (entity instanceof ServerPlayer srvPlayer) {
 				MenuProvider menuProvider = new MenuProvider() {
 					@Override
@@ -106,6 +108,11 @@ public record EnchResearchGUIButtonMessage(int buttonID, int x, int y, int z) im
 				};
 				srvPlayer.openMenu(menuProvider, pos);
 			}
+		}
+
+		// freaking do the modify for the machine lol
+		if (buttonID == 3){
+			EnchWMatsOpenTickProcedure.modifyButtonPressed(world, entity, world.getBlockEntity(pos));
 		}
 		
 	}

@@ -12,7 +12,7 @@ import automandza.convenient_additions.init.ConvenientAdditionsModMenus;
 
 
 
-public class EnchWMatsTakeOutputProcedure {
+public class EnchWMatsDoOutputProcedure {
 	public static void execute(LevelAccessor world, double x, double y, double z, Entity entity) {
 		if (entity == null)
 			return;

@@ -32,10 +32,11 @@ import net.minecraft.server.level.ServerPlayer;
 public class EnchWMatsOpenTickProcedure {
 	
 	public static void execute(LevelAccessor world, double x, double y, double z, Entity entity) {
+
 		if (entity == null){
 			return;
 		}
-
+		/*
 		BlockPos machinePos = BlockPos.containing(x, y, z);
 		BlockEntity machineEntity = world.getBlockEntity(machinePos);
 		String fullEnchantUnlocksStr = "hard luck";
@@ -53,13 +54,15 @@ public class EnchWMatsOpenTickProcedure {
 		}
 		String[] enchantUnlocksArray = fullEnchantUnlocksStr.split(",");
 		
-		// get player menu and check lapis slot has lapis
+		// get player menu
 		if (entity instanceof Player plyr && plyr.containerMenu instanceof ConvenientAdditionsModMenus.MenuAccessor currUImenu) {
 			ItemStack toolToEnch = currUImenu.getSlots().get(0).getItem();
 			ItemStack enchMaterial = currUImenu.getSlots().get(2).getItem();
-			int lapisCount = currUImenu.getSlots().get(1).getItem().getCount();
+			Item fuelItem = currUImenu.getSlots().get(1).getItem().getItem();
+			int fuelCount = currUImenu.getSlots().get(1).getItem().getCount();
 
-			if (toolToEnch == ItemStack.EMPTY || currUImenu.getSlots().get(1).getItem().getItem() != Items.LAPIS_LAZULI){
+			// check fuel slot has lapis or amethyst
+			if (toolToEnch == ItemStack.EMPTY || (fuelItem != Items.LAPIS_LAZULI || fuelItem != Items.AMETHYST_SHARD)){
 				// missing crucial stuff, should not happen normally
 				currUImenu.getSlots().get(3).set(ItemStack.EMPTY);
 				if (machineEntity != null) {
@@ -82,9 +85,6 @@ public class EnchWMatsOpenTickProcedure {
 					outputEnchantment = null;
 				}
 			} else {
-				/*if (plyr instanceof ServerPlayer srvrPlr){ // testing
-					srvrPlr.sendSystemMessage(Component.literal("item name="+enchMaterial.getItem().toString()));
-				}*/
 				outputEnchantment = getEnchantStringFromMat(enchMaterial);
 			}
 
@@ -152,7 +152,7 @@ public class EnchWMatsOpenTickProcedure {
 							// determines the output enchantment level
 							int outputEnchLvl = 1;
 							if (enchMaterial != ItemStack.EMPTY){
-								outputEnchLvl = (int) Math.min(unlkdEnchLvl, Math.min(existingEnchLvl+enchMaterial.getCount(), existingEnchLvl+lapisCount));
+								outputEnchLvl = (int) Math.min(unlkdEnchLvl, Math.min(existingEnchLvl+enchMaterial.getCount(), existingEnchLvl+fuelCount));
 							}
 
 							// actually does the thing and outputs it
@@ -181,8 +181,150 @@ public class EnchWMatsOpenTickProcedure {
 			}
 			
 			plyr.containerMenu.broadcastChanges();
+
+		}
+		*/
+	}
+
+
+	public static void modifyButtonPressed(LevelAccessor levelAcc, Player plyr, BlockEntity machineEntity){
+		assert plyr != null;
+
+		if (plyr instanceof ServerPlayer svrPlayer && levelAcc instanceof ServerLevel svrLevel && plyr.containerMenu instanceof ConvenientAdditionsModMenus.MenuAccessor menuAcc){
+			String fullEnchantUnlocksStr = ConvAddPlayerSavedData.getPlayerStringDataFromServer(svrLevel, svrPlayer, "unlockedEnchantList");
+			// check that the player's unlocked enchantments are not empty
+			if (fullEnchantUnlocksStr.equals("hard luck") || fullEnchantUnlocksStr.isEmpty()){
+				return;
+			}
+
+			// vars
+			String[] enchantUnlocksArray = fullEnchantUnlocksStr.split(",");
+			ItemStack toolToEnch = menuAcc.getSlots().get(0).getItem();
+			ItemStack enchMaterial = menuAcc.getSlots().get(2).getItem();
+			Item fuelItem = menuAcc.getSlots().get(1).getItem().getItem();
+			int fuelCount = menuAcc.getSlots().get(1).getItem().getCount();
+
+
+			// check fuel slot has lapis or amethyst
+			if (toolToEnch == ItemStack.EMPTY || !(fuelItem == Items.LAPIS_LAZULI || fuelItem == Items.AMETHYST_SHARD)){
+				//System.out.println("toolToEnch="+toolToEnch+", fuelItem="+fuelItem); // testing
+				plyr.containerMenu.broadcastChanges();
+				return;
+			}
+
+
+			ResourceKey outputEnchantment; // yes this is the best way to do enchants
+			if (enchMaterial == ItemStack.EMPTY){
+				if (plyr.experienceLevel >= 5){
+					outputEnchantment = Enchantments.MENDING;
+				} else {
+					outputEnchantment = null;
+				}
+			} else {
+				// svrPlayer.sendSystemMessage(Component.literal("item name="+enchMaterial.getItem().toString())); // testing
+				outputEnchantment = getEnchantStringFromMat(enchMaterial);
+			}
+
+			if (outputEnchantment != null){
+				String outputEnchantmentStr = outputEnchantment.toString().substring(outputEnchantment.toString().indexOf("enchantment / "),outputEnchantment.toString().indexOf("]"));
+				outputEnchantmentStr = outputEnchantmentStr.substring(outputEnchantmentStr.indexOf(":")+1);
+
+				for (String currUnlockedEnchData : enchantUnlocksArray){
+					// converting the data into a string of the enchantment name and int of the level
+					String unlkdEnchName = currUnlockedEnchData.substring(0, currUnlockedEnchData.indexOf(":")).substring(12).replace(" ","_").toLowerCase();
+					int unlkdEnchLvl = (int) Math.floor(Double.parseDouble(currUnlockedEnchData.substring(currUnlockedEnchData.indexOf(":")+1)));
+
+					// check that the ench to use is in the unlocked player list and that there are enough materials to do the process
+					if (unlkdEnchName.equals(outputEnchantmentStr) && unlkdEnchLvl > 0){
+						// creates a new output item stack and converts the enchantment to apply into a Holder type
+						ItemStack outputStack = toolToEnch.copy();
+						Holder<Enchantment> outEnchHolder;
+						try {
+							// works the majority of the time
+							// converts the enchantment into one that can actually be applied because they are different because thank you mojang
+							outEnchHolder = levelAcc.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(outputEnchantment);
+						} catch (Exception e){
+							System.out.println("Provided enchantment was not found outEnchHolder="+levelAcc.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(outputEnchantment));
+							System.out.println("ERROR! Exception="+e);
+							return;
+						}
+
+						// hehe
+						String adarMind = outputStack.getDisplayName().getString().toLowerCase();
+						adarMind = adarMind.replaceAll("'| ", "");
+
+						String existingEnchString = outputStack.getTagEnchantments().toString();
+						int existingEnchLvl = 0;
+						if (existingEnchString.contains(outputEnchantmentStr)){
+							String tempTestStr = currUnlockedEnchData.substring(0, currUnlockedEnchData.indexOf(":"));
+							int enchLevelIndexTemp = existingEnchString.indexOf(tempTestStr)+tempTestStr.length()+3; // very specific value
+							try {
+								existingEnchLvl = Integer.parseInt(existingEnchString.substring(enchLevelIndexTemp, enchLevelIndexTemp+1));
+							} catch (Exception e){
+								System.out.println("ERROR! invalid Enchantment level int for string: "+existingEnchString.substring(enchLevelIndexTemp, enchLevelIndexTemp+1));
+								return;
+							}
+						}
+
+						// does tons of checks that the item can be enchanted and that it has compatability
+						// or funnis
+						if (
+								outputStack.getItem() == Items.PUFFERFISH && adarMind.equals("[adamsbrain]")
+								|| (	(
+											(outputStack.has(DataComponents.ENCHANTABLE) && !unlkdEnchName.equals("cappy")) // an Item that can be enchanted and the enchantment to apply is not cappy
+											|| outputStack.getItem() == Items.ELYTRA										// or is an elytra
+										) && (
+											(outputStack.getTagEnchantments().isEmpty() && outputStack.supportsEnchantment(outEnchHolder))
+											|| (enchCompatibleFromSet(outputStack.getTagEnchantments().keySet(), outEnchHolder) && new ItemStack(outputStack.getItem()).supportsEnchantment(outEnchHolder))
+											|| outputStack.getTagEnchantments().toString().contains(outputEnchantmentStr)
+										) && (
+											!(unlkdEnchLvl > 1 && unlkdEnchName.equals("cappy") && enchMaterial.getItem() == Items.NETHER_STAR)
+										)
+								) ){
+							// after that debarkle
+							// determines the output enchantment level
+							int outputEnchLvl = 1;
+							if (enchMaterial != ItemStack.EMPTY){
+								outputEnchLvl = (int) Math.min(unlkdEnchLvl, Math.min(existingEnchLvl+enchMaterial.getCount(), existingEnchLvl+fuelCount));
+							}
+
+							// actually does the thing and outputs it
+							toolToEnch.enchant(outEnchHolder, outputEnchLvl);
+							menuAcc.getSlots().get(1).remove(outputEnchLvl);
+							menuAcc.getSlots().get(2).remove(outputEnchLvl);
+
+							// sends data to block and confirms it worked
+							if (outputEnchantment == Enchantments.MENDING) {
+								plyr.giveExperienceLevels(-5);
+							}
+							//machineEntity.getPersistentData().putInt("enchCost", outputEnchLvl);
+						}
+					}
+				}
+			} else {
+				System.out.println("Warning! invalid enchantment material: "+enchMaterial);
+			}
+
+			plyr.containerMenu.broadcastChanges();
 		}
 	}
+
+
+
+	// runs the compatible check built-in function on each enchantment in a set
+	public static boolean enchCompatibleFromSet(Set<Holder<Enchantment>> enchantmentSet, Holder<Enchantment> currEnch){
+		Iterator<Holder<Enchantment>> existingItemEnchsIterator = enchantmentSet.iterator();
+
+		while (existingItemEnchsIterator.hasNext()) {
+			if (!Enchantment.areCompatible(currEnch, existingItemEnchsIterator.next())){
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+
 
 
 	// SPOILERS
@@ -339,18 +481,5 @@ public class EnchWMatsOpenTickProcedure {
 		}
 		
 		return null;
-	}
-
-	// runs the compatible check built-in function on each enchantment in a set
-	public static boolean enchCompatibleFromSet(Set<Holder<Enchantment>> enchantmentSet, Holder<Enchantment> currEnch){
-		Iterator<Holder<Enchantment>> existingItemEnchsIterator = enchantmentSet.iterator();
-
-		while (existingItemEnchsIterator.hasNext()) {
-			if (!Enchantment.areCompatible(currEnch, existingItemEnchsIterator.next())){
-				return false;
-			}
-		}
-		
-		return true;
 	}
 }
